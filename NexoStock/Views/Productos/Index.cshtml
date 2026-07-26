@@ -1,0 +1,205 @@
+﻿@model IEnumerable<NexoStock.Models.Producto>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Mensaje"]
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Cerrar">
+        </button>
+    </div>
+}
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+@if (User.IsInRole("Administrador"))
+{
+    <h1>Productos</h1>
+
+<form class="row g-3 mb-3"
+      asp-action="ObtenerProductos"
+      method="get">
+
+    <div class="col-md-4">
+        <label class="form-label">Nombre</label>
+        <input type="text"
+               name="nombre"
+               value="@ViewBag.Nombre"
+               class="form-control"
+               placeholder="Buscar por nombre" />
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label">Precio mínimo</label>
+        <input type="number"
+               name="precioMinimo"
+               value="@ViewBag.PrecioMinimo"
+               min="0"
+               step="0.01"
+               class="form-control" />
+    </div>
+
+    <input type="hidden"
+           name="paginaActual"
+           value="1" />
+
+    <input type="hidden"
+           name="elementosPorPagina"
+           value="5" />
+
+    <div class="col-md-5 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-primary">
+            Buscar
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Limpiar
+        </a>
+
+        @if (User.IsInRole("Administrador"))
+        {
+            <a asp-action="Create" class="btn btn-success">
+                Nuevo producto
+            </a>
+        }
+    </div>
+</form>
+}
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Nombre)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Descripcion)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Precio)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Stock)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Categoria)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Activo)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Nombre)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Descripcion)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Precio)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Stock)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Categoria.Nombre)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Activo)
+            </td>
+           <td>
+    @if (User.IsInRole("Administrador"))
+    {
+        <a asp-action="Edit"
+           asp-route-id="@item.IdProducto">
+            Editar
+        </a>
+
+        <span> | </span>
+    }
+
+    <a asp-action="Details"
+       asp-route-id="@item.IdProducto">
+        Detalles
+    </a>
+
+    @if (User.IsInRole("Administrador"))
+    {
+        <span> | </span>
+
+        <a asp-action="Delete"
+           asp-route-id="@item.IdProducto">
+            Eliminar
+        </a>
+    }
+</td>
+        </tr>
+}
+    </tbody>
+</table>
+
+<div class="d-flex justify-content-between align-items-center">
+    <span class="text-muted">
+        Total de productos: @ViewBag.TotalRegistros
+    </span>
+
+    <nav aria-label="Paginación de productos">
+        <ul class="pagination mb-0">
+            <li class="page-item
+                @(ViewBag.PaginaActual == 1 ? "disabled" : "")">
+
+                <a class="page-link"
+                   asp-action="ObtenerProductos"
+                   asp-route-nombre="@ViewBag.Nombre"
+                   asp-route-precioMinimo="@ViewBag.PrecioMinimo"
+                   asp-route-paginaActual="@(ViewBag.PaginaActual - 1)"
+                   asp-route-elementosPorPagina="@ViewBag.ElementosPorPagina">
+                    Anterior
+                </a>
+            </li>
+
+            @for (int pagina = 1;
+                  pagina <= ViewBag.TotalPaginas;
+                  pagina++)
+            {
+                <li class="page-item
+                    @(pagina == ViewBag.PaginaActual ? "active" : "")">
+
+                    <a class="page-link"
+                       asp-action="ObtenerProductos"
+                       asp-route-nombre="@ViewBag.Nombre"
+                       asp-route-precioMinimo="@ViewBag.PrecioMinimo"
+                       asp-route-paginaActual="@pagina"
+                       asp-route-elementosPorPagina="@ViewBag.ElementosPorPagina">
+                        @pagina
+                    </a>
+                </li>
+            }
+
+            <li class="page-item
+                @(ViewBag.PaginaActual == ViewBag.TotalPaginas
+                    ? "disabled"
+                    : "")">
+
+                <a class="page-link"
+                   asp-action="ObtenerProductos"
+                   asp-route-nombre="@ViewBag.Nombre"
+                   asp-route-precioMinimo="@ViewBag.PrecioMinimo"
+                   asp-route-paginaActual="@(ViewBag.PaginaActual + 1)"
+                   asp-route-elementosPorPagina="@ViewBag.ElementosPorPagina">
+                    Siguiente
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>

@@ -1,0 +1,84 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="text-center mb-5">
+    <h1 class="display-4">NexoStock</h1>
+
+    <p class="lead">
+        Sistema de gestión de inventario, productos y clientes.
+    </p>
+</div>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="row g-4">
+        @if (User.IsInRole("Administrador"))
+        {
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">Categorías</h5>
+                        <p class="card-text">
+                            Administra las categorías del catálogo.
+                        </p>
+
+                        <a asp-controller="Categorias"
+                           asp-action="Index"
+                           class="btn btn-primary">
+                            Ver categorías
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Productos</h5>
+                    <p class="card-text">
+                        Consulta el inventario, precios y stock disponible.
+                    </p>
+
+                    <a asp-controller="Productos"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Ver productos
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Clientes</h5>
+                    <p class="card-text">
+                        Registra y administra los clientes de NexoStock.
+                    </p>
+
+                    <a asp-controller="Clientes"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Ver clientes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info text-center">
+        Inicia sesión para acceder a los módulos de NexoStock.
+
+        <div class="mt-3">
+            <a asp-area="Identity"
+               asp-page="/Account/Login"
+               class="btn btn-primary">
+                Iniciar sesión
+            </a>
+        </div>
+    </div>
+}
