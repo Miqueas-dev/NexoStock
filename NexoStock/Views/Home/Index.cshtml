@@ -1,84 +1,242 @@
 ﻿@{
     ViewData["Title"] = "Inicio";
+
+    bool esAdministrador =
+        User.IsInRole("Administrador");
+
+    bool esVendedor =
+        User.IsInRole("Vendedor");
+
+    bool tieneRolValido =
+        esAdministrador || esVendedor;
 }
 
-<div class="text-center mb-5">
-    <h1 class="display-4">NexoStock</h1>
-
-    <p class="lead">
-        Sistema de gestión de inventario, productos y clientes.
-    </p>
-</div>
-
-@if (User.Identity?.IsAuthenticated == true)
+@if (tieneRolValido)
 {
-    <div class="row g-4">
-        @if (User.IsInRole("Administrador"))
-        {
-            <div class="col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">Categorías</h5>
-                        <p class="card-text">
-                            Administra las categorías del catálogo.
-                        </p>
+    <section class="hero-panel">
 
-                        <a asp-controller="Categorias"
+        <span class="hero-kicker">
+            RESUMEN OPERATIVO
+        </span>
+
+        <h1>Bienvenido a NexoStock</h1>
+
+        <p>
+            Gestiona los productos importados, el inventario,
+            los clientes y las operaciones de la tienda desde
+            un solo lugar.
+        </p>
+
+        <div class="hero-role">
+
+            Sesión iniciada como
+
+            <strong>
+                @(esAdministrador
+                    ? "Administrador"
+                    : "Vendedor")
+            </strong>
+
+        </div>
+
+    </section>
+
+    <section class="module-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <span class="section-kicker">
+                    MÓDULOS
+                </span>
+
+                <h2>Herramientas de gestión</h2>
+
+            </div>
+
+            <p>
+                Selecciona una opción para comenzar.
+            </p>
+
+        </div>
+
+        <div class="module-grid">
+
+            @if (esAdministrador)
+            {
+                <article class="module-card">
+
+                    <div class="module-icon
+                        module-icon-purple">
+
+                        <svg viewBox="0 0 24 24"
+                             width="25"
+                             height="25"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="m12 2 9 5-9 5-9-5 9-5" />
+
+                            <path d="m3 12 9 5 9-5" />
+
+                            <path d="m3 17 9 5 9-5" />
+
+                        </svg>
+
+                    </div>
+
+                    <span class="module-tag">
+                        ORGANIZACIÓN DEL CATÁLOGO
+                    </span>
+
+                    <h3>Categorías</h3>
+
+                    <p>
+                        Organiza las categorías utilizadas
+                        para clasificar los productos importados.
+                    </p>
+
+                    <a asp-controller="Categorias"
                            asp-action="Index"
                            class="btn btn-primary">
-                            Ver categorías
-                        </a>
-                    </div>
+                        Administrar categorías
+                    </a>
+
+                </article>
+            }
+
+            <article class="module-card">
+
+                <div class="module-icon
+                    module-icon-blue">
+
+                    <svg viewBox="0 0 24 24"
+                         width="25"
+                         height="25"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="m21 8-9 5-9-5" />
+
+                        <path d="M3 8 12 3l9 5v8l-9 5-9-5Z" />
+
+                        <path d="M12 13v8" />
+
+                    </svg>
+
                 </div>
-            </div>
-        }
 
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title">Productos</h5>
-                    <p class="card-text">
-                        Consulta el inventario, precios y stock disponible.
-                    </p>
+                <span class="module-tag">
+                    CONTROL DE INVENTARIO
+                </span>
 
-                    <a asp-controller="Productos"
+                <h3>Productos</h3>
+
+                <p>
+                    Consulta productos, precios, categorías
+                    y cantidades disponibles en inventario.
+                </p>
+
+                <a asp-controller="Productos"
                        asp-action="Index"
                        class="btn btn-primary">
-                        Ver productos
-                    </a>
+                    Ver productos
+                </a>
+
+            </article>
+
+            <article class="module-card">
+
+                <div class="module-icon
+                    module-icon-cyan">
+
+                    <svg viewBox="0 0 24 24"
+                         width="25"
+                         height="25"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6
+                        a4 4 0 0 0-4 4v2" />
+
+                        <circle cx="9"
+                                cy="7"
+                                r="4" />
+
+                        <path d="M22 21v-2
+                        a4 4 0 0 0-3-3.87" />
+
+                        <path d="M16 3.13
+                        a4 4 0 0 1 0 7.75" />
+
+                    </svg>
+
                 </div>
-            </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title">Clientes</h5>
-                    <p class="card-text">
-                        Registra y administra los clientes de NexoStock.
-                    </p>
+                <span class="module-tag">
+                    GESTIÓN COMERCIAL
+                </span>
 
-                    <a asp-controller="Clientes"
+                <h3>Clientes</h3>
+
+                <p>
+                    Registra y consulta la información de
+                    los clientes atendidos por la tienda.
+                </p>
+
+                <a asp-controller="Clientes"
                        asp-action="Index"
                        class="btn btn-primary">
-                        Ver clientes
-                    </a>
-                </div>
-            </div>
+                    Ver clientes
+                </a>
+
+            </article>
+
         </div>
-    </div>
+
+    </section>
 }
 else
 {
-    <div class="alert alert-info text-center">
-        Inicia sesión para acceder a los módulos de NexoStock.
+    <section class="access-pending-card">
 
-        <div class="mt-3">
-            <a asp-area="Identity"
-               asp-page="/Account/Login"
-               class="btn btn-primary">
-                Iniciar sesión
-            </a>
+        <div class="access-pending-icon">
+            !
         </div>
-    </div>
+
+        <span class="section-kicker">
+            ACCESO NO CONFIGURADO
+        </span>
+
+        <h1>Tu cuenta todavía no tiene un rol</h1>
+
+        <p>
+            Solicita al administrador que asigne los
+            permisos correspondientes a tu cuenta.
+        </p>
+
+        <p class="access-pending-email">
+
+            Cuenta:
+
+            <strong>
+                @User.Identity?.Name
+            </strong>
+
+        </p>
+
+    </section>
 }
