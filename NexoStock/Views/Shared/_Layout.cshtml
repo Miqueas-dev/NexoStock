@@ -42,7 +42,8 @@
                     Inicio
                 </a>
 
-                @if (User.Identity?.IsAuthenticated == true)
+                @if (User.IsInRole("Administrador")
+                    || User.IsInRole("Vendedor"))
                 {
                     <a class="sidebar-link"
                            asp-area=""

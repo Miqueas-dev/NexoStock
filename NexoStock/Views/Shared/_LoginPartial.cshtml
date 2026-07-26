@@ -5,12 +5,26 @@
 @inject UserManager<ApplicationUser> UserManager
 
 @{
-    string nombreUsuario = User.Identity?.Name ?? "Usuario";
-    string inicialUsuario = nombreUsuario.Substring(0, 1).ToUpper();
+    string nombreUsuario =
+        User.Identity?.Name ?? "Usuario";
 
-    string nombreRol = User.IsInRole("Administrador")
-        ? "Administrador"
-        : "Vendedor";
+    string inicialUsuario =
+        nombreUsuario.Substring(0, 1).ToUpper();
+
+    string nombreRol;
+
+    if (User.IsInRole("Administrador"))
+    {
+        nombreRol = "Administrador";
+    }
+    else if (User.IsInRole("Vendedor"))
+    {
+        nombreRol = "Vendedor";
+    }
+    else
+    {
+        nombreRol = "Sin rol asignado";
+    }
 }
 
 <div class="session-area">
@@ -30,6 +44,7 @@
                 <strong>@nombreUsuario</strong>
                 <small>@nombreRol</small>
             </span>
+
         </a>
 
         <form asp-area="Identity"
@@ -43,6 +58,7 @@
                     class="btn btn-outline-secondary btn-sm">
                 Cerrar sesión
             </button>
+
         </form>
     }
     else
