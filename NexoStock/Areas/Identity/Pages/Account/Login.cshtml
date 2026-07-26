@@ -1,0 +1,104 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Iniciar sesión";
+    Layout = "/Areas/Identity/Pages/_AuthLayout.cshtml";
+}
+
+<section class="auth-card">
+
+    <div class="auth-card-header">
+
+        <span class="auth-kicker">
+            ACCESO AL SISTEMA
+        </span>
+
+        <h1>Bienvenido</h1>
+
+        <p>
+            Ingresa tus credenciales para acceder a NexoStock.
+        </p>
+
+    </div>
+
+    <form id="account"
+          method="post"
+          class="auth-form">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"
+             role="alert">
+        </div>
+
+        <div class="form-floating mb-3">
+
+            <input asp-for="Input.Email"
+                   class="form-control"
+                   autocomplete="username"
+                   aria-required="true"
+                   placeholder="correo@ejemplo.com" />
+
+            <label asp-for="Input.Email">
+                Correo electrónico
+            </label>
+
+            <span asp-validation-for="Input.Email"
+                  class="text-danger">
+            </span>
+
+        </div>
+
+        <div class="form-floating mb-3">
+
+            <input asp-for="Input.Password"
+                   class="form-control"
+                   autocomplete="current-password"
+                   aria-required="true"
+                   placeholder="Contraseña" />
+
+            <label asp-for="Input.Password">
+                Contraseña
+            </label>
+
+            <span asp-validation-for="Input.Password"
+                  class="text-danger">
+            </span>
+
+        </div>
+
+        <div class="form-check mb-4">
+
+            <input asp-for="Input.RememberMe"
+                   class="form-check-input" />
+
+            <label asp-for="Input.RememberMe"
+                   class="form-check-label">
+                Recordar mi sesión
+            </label>
+
+        </div>
+
+        <button id="login-submit"
+                type="submit"
+                class="btn btn-primary btn-lg w-100">
+            Iniciar sesión
+        </button>
+
+    </form>
+
+    <div class="auth-card-footer">
+
+        <span>¿Necesitas acceso?</span>
+
+        <strong>
+            Solicítalo al administrador del sistema.
+        </strong>
+
+    </div>
+
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
