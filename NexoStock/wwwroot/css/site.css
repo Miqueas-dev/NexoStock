@@ -1,22 +1,111 @@
+:root {
+    --nexo-black: #0B0F17;
+    --nexo-carbon: #1E293B;
+    --nexo-white: #FFFFFF;
+    --nexo-blue: #2563EB;
+    --nexo-purple: #7C3AED;
+    --nexo-cyan: #06B6D4;
+    --nexo-bg: #F4F7FB;
+    --nexo-text: #172033;
+    --nexo-muted: #64748B;
+    --nexo-border: #E2E8F0;
+    --nexo-gradient: linear-gradient(135deg, #2563EB, #7C3AED);
+    --nexo-gradient-alt: linear-gradient(135deg, #7C3AED, #06B6D4);
+    --nexo-sidebar-width: 260px;
+}
+
 html {
-  font-size: 14px;
+    position: relative;
+    min-height: 100%;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--nexo-bg);
+    color: var(--nexo-text);
+}
+
+.content-card {
+    background-color: var(--nexo-white);
+    border: 1px solid var(--nexo-border);
+    border-radius: 1rem;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.page-title {
+    margin: 0;
+    font-weight: 700;
+}
+
+.page-subtitle {
+    margin: 0.35rem 0 0;
+    color: var(--nexo-muted);
+}
+
+.btn-primary {
+    border: 0;
+    background: var(--nexo-gradient);
+}
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--nexo-gradient-alt);
+    }
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--nexo-cyan);
+    box-shadow: 0 0 0 0.25rem rgba(6, 182, 212, 0.16);
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+    .table thead th {
+        color: var(--nexo-muted);
+        background-color: #F8FAFC;
+        border-bottom-color: var(--nexo-border);
+    }
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.status-active {
+    color: #067647;
+    background-color: #ECFDF3;
+}
+
+.status-inactive {
+    color: #B42318;
+    background-color: #FEF3F2;
+}
+
+.action-link {
+    display: inline-block;
+    margin-right: 0.5rem;
+    font-weight: 600;
+    text-decoration: none;
 }
