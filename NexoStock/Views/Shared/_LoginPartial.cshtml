@@ -4,37 +4,54 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-<ul class="navbar-nav">
+@{
+    string nombreUsuario = User.Identity?.Name ?? "Usuario";
+    string inicialUsuario = nombreUsuario.Substring(0, 1).ToUpper();
+
+    string nombreRol = User.IsInRole("Administrador")
+        ? "Administrador"
+        : "Vendedor";
+}
+
+<div class="session-area">
+
     @if (SignInManager.IsSignedIn(User))
     {
-        <li class="nav-item">
-            <a class="nav-link text-dark"
+        <a class="session-user"
                asp-area="Identity"
                asp-page="/Account/Manage/Index"
                title="Administrar cuenta">
-                Hola, @User.Identity?.Name
-            </a>
-        </li>
 
-        <li class="nav-item">
-            <form asp-area="Identity"
-                  asp-page="/Account/Logout"
-                  asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-                <button type="submit"
-                        class="nav-link btn btn-link text-dark">
-                    Cerrar sesión
-                </button>
-            </form>
-        </li>
+            <span class="session-avatar">
+                @inicialUsuario
+            </span>
+
+            <span class="session-copy">
+                <strong>@nombreUsuario</strong>
+                <small>@nombreRol</small>
+            </span>
+        </a>
+
+        <form asp-area="Identity"
+              asp-page="/Account/Logout"
+              asp-route-returnUrl="@Url.Action(
+                                            "Index",
+                                            "Home",
+                                            new { area = "" })">
+
+            <button type="submit"
+                    class="btn btn-outline-secondary btn-sm">
+                Cerrar sesión
+            </button>
+        </form>
     }
     else
     {
-        <li class="nav-item">
-            <a class="nav-link text-dark"
+        <a class="btn btn-primary btn-sm"
                asp-area="Identity"
                asp-page="/Account/Login">
-                Iniciar sesión
-            </a>
-        </li>
+            Iniciar sesión
+        </a>
     }
-</ul>
+
+</div>
