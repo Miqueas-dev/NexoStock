@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace NexoStock.Controllers
 {
-    [Authorize(Roles = "Administrador")]
+    [Authorize(Roles = "Administrador,Almacen")]
     public class CategoriasController : Controller
     {
         private readonly AppDbContext _context;
@@ -98,8 +98,6 @@ namespace NexoStock.Controllers
         }
 
         // POST: Categorias/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("IdCategoria,Nombre,Descripcion,Activo")] Categoria categoria)
@@ -145,6 +143,7 @@ namespace NexoStock.Controllers
         }
 
         // GET: Categorias/Delete/5
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -165,12 +164,20 @@ namespace NexoStock.Controllers
         // POST: Categorias/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            var categoria = await _context.Categorias
+                .FindAsync(id);
 
-            var tieneProductos = await _context.Productos
-            .AnyAsync(producto =>
-            producto.IdCategoria == id);
+            if (categoria == null)
+            {
+                return NotFound();
+            }
+
+            bool tieneProductos = await _context.Productos
+                .AnyAsync(producto =>
+                    producto.IdCategoria == id);
 
             if (tieneProductos)
             {
@@ -180,19 +187,21 @@ namespace NexoStock.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            var categoria = await _context.Categorias.FindAsync(id);
-            if (categoria != null)
-            {
-                _context.Categorias.Remove(categoria);
-            }
+            _context.Categorias.Remove(categoria);
 
             await _context.SaveChangesAsync();
+
+            TempData["Mensaje"] =
+                "Categoría eliminada correctamente.";
+
             return RedirectToAction(nameof(Index));
         }
 
         private bool CategoriaExists(int id)
         {
-            return _context.Categorias.Any(e => e.IdCategoria == id);
+            return _context.Categorias
+                .Any(categoria =>
+                    categoria.IdCategoria == id);
         }
     }
 }
