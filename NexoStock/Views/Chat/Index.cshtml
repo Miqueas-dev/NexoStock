@@ -1,0 +1,1842 @@
+﻿@{
+    ViewData["Title"] = "Chat Interno";
+
+    var esAdministrador =
+        User.IsInRole("Administrador");
+}
+
+
+<!-- ============================================================
+     CABECERA
+============================================================ -->
+
+<div class="chat-page-header">
+
+    <div>
+
+        <span class="chat-page-kicker">
+            COMUNICACIÓN INTERNA
+        </span>
+
+        <h1>
+            Chat Interno
+        </h1>
+
+        <p>
+            Comunícate en tiempo real con el equipo de NexoStock.
+        </p>
+
+    </div>
+
+
+    <div class="chat-page-icon">
+
+        <i class="bi bi-chat-dots-fill"></i>
+
+    </div>
+
+</div>
+
+
+<!-- ============================================================
+     CHAT
+============================================================ -->
+
+<div class="chat-wrapper">
+
+
+    <!-- ========================================================
+         PANEL IZQUIERDO
+    ========================================================= -->
+
+    <aside class="chat-sidebar">
+
+
+        <!-- HEADER -->
+
+        <div class="chat-sidebar-header">
+
+            <div class="chat-sidebar-title-row">
+
+                <div class="chat-sidebar-icon">
+
+                    <i class="bi bi-people-fill"></i>
+
+                </div>
+
+
+                <div>
+
+                    <h5>
+                        Conversaciones
+                    </h5>
+
+                    <span>
+                        Equipo conectado
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <span id="contadorUsuarios"
+                  class="chat-user-count">
+
+                0
+
+            </span>
+
+        </div>
+
+
+        <!-- CUERPO -->
+
+        <div class="chat-sidebar-body">
+
+
+            <!-- CANAL GENERAL -->
+
+            <button id="btnCanalGeneral"
+                    type="button"
+                    class="chat-general-item active">
+
+                <span class="chat-general-icon">
+
+                    <i class="bi bi-megaphone-fill"></i>
+
+                </span>
+
+
+                <span class="chat-general-copy">
+
+                    <strong>
+                        Canal general
+                    </strong>
+
+                    <small>
+                        Comunicados internos
+                    </small>
+
+                </span>
+
+
+                <span class="chat-general-badge">
+
+                    General
+
+                </span>
+
+            </button>
+
+
+            <!-- DIVISOR -->
+
+            <div class="chat-users-heading">
+
+                <span>
+                    USUARIOS CONECTADOS
+                </span>
+
+                <i class="bi bi-circle-fill"></i>
+
+            </div>
+
+
+            <!-- USUARIOS -->
+
+            <div id="listaUsuarios"
+                 class="chat-users-list">
+            </div>
+
+
+            <!-- SIN USUARIOS -->
+
+            <div id="sinUsuarios"
+                 class="chat-users-empty">
+
+                <i class="bi bi-person-x"></i>
+
+                <span>
+                    No hay otros usuarios conectados.
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- FOOTER ADMIN -->
+        @if (esAdministrador)
+        {
+            <div class="chat-sidebar-footer">
+
+                <a asp-controller="Chat"
+                       asp-action="Historial"
+                       class="chat-audit-button">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    <span>
+                        Auditoría del chat
+                    </span>
+
+                    <i class="bi bi-chevron-right ms-auto"></i>
+
+                </a>
+
+            </div>
+        }
+
+    </aside>
+
+
+    <!-- ========================================================
+         PANEL DE CONVERSACIÓN
+    ========================================================= -->
+
+    <section class="chat-panel">
+
+
+        <!-- ====================================================
+             HEADER CONVERSACIÓN
+        ===================================================== -->
+
+        <div class="chat-header">
+
+            <div class="chat-conversation-info">
+
+
+                <div id="avatarConversacion"
+                     class="chat-conversation-avatar general">
+
+                    <i class="bi bi-megaphone-fill"></i>
+
+                </div>
+
+
+                <div>
+
+                    <div class="chat-conversation-title-row">
+
+                        <h5 id="tituloConversacion">
+
+                            Canal general
+
+                        </h5>
+
+
+                        <span id="modoChat"
+                              class="chat-mode-badge general">
+
+                            General
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="chat-conversation-subtitle">
+
+                        <span id="estadoConexion"
+                              class="chat-online-dot">
+                        </span>
+
+                        <span id="subtituloConversacion">
+
+                            Comunicados internos
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="chat-header-actions">
+
+                <span class="chat-secure-indicator">
+
+                    <i class="bi bi-shield-lock-fill"></i>
+
+                    Comunicación interna
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- ====================================================
+             MENSAJES
+        ===================================================== -->
+
+        <div id="mensajes"
+             class="chat-messages">
+
+
+            <!-- ESTADO INICIAL -->
+
+            <div id="chatEstadoInicial"
+                 class="chat-empty-state">
+
+                <div class="chat-empty-icon">
+
+                    <i class="bi bi-chat-square-dots"></i>
+
+                </div>
+
+                <h5>
+                    Sin mensajes todavía
+                </h5>
+
+                <p>
+                    Los mensajes de esta conversación aparecerán aquí.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ====================================================
+             INPUT
+        ===================================================== -->
+
+        <div class="chat-input">
+
+
+            <div class="chat-compose">
+
+                <div class="chat-compose-icon">
+
+                    <i class="bi bi-chat-left-text"></i>
+
+                </div>
+
+
+                <input id="mensaje"
+                       type="text"
+                       maxlength="1000"
+                       autocomplete="off"
+                       placeholder="Escriba un mensaje..." />
+
+
+                <span id="contadorCaracteres"
+                      class="chat-character-count">
+
+                    0/1000
+
+                </span>
+
+
+                <button id="btnEnviar"
+                        type="button"
+                        class="chat-send-button">
+
+                    <i class="bi bi-send-fill"></i>
+
+                    <span>
+                        Enviar
+                    </span>
+
+                </button>
+
+            </div>
+
+
+            <div class="chat-input-footer">
+
+                <span id="ayudaMensaje">
+
+                    Seleccione una conversación.
+
+                </span>
+
+
+                <span class="chat-enter-help">
+
+                    <i class="bi bi-keyboard"></i>
+
+                    Enter para enviar
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+@section Scripts {
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+
+
+    <script>
+
+        document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+
+        // ====================================================
+        // DATOS DEL USUARIO
+        // ====================================================
+
+        const usuarioActual =
+        '@User.Identity?.Name'
+        .toLowerCase();
+
+
+        const esAdministrador =
+        @Html.Raw(
+            esAdministrador
+                .ToString()
+                .ToLower()
+        );
+
+
+        // ====================================================
+        // ELEMENTOS
+        // ====================================================
+
+        const listaUsuarios =
+        document.getElementById(
+        "listaUsuarios"
+        );
+
+
+        const contadorUsuarios =
+        document.getElementById(
+        "contadorUsuarios"
+        );
+
+
+        const sinUsuarios =
+        document.getElementById(
+        "sinUsuarios"
+        );
+
+
+        const mensajes =
+        document.getElementById(
+        "mensajes"
+        );
+
+
+        const mensajeInput =
+        document.getElementById(
+        "mensaje"
+        );
+
+
+        const btnEnviar =
+        document.getElementById(
+        "btnEnviar"
+        );
+
+
+        const btnCanalGeneral =
+        document.getElementById(
+        "btnCanalGeneral"
+        );
+
+
+        const tituloConversacion =
+        document.getElementById(
+        "tituloConversacion"
+        );
+
+
+        const subtituloConversacion =
+        document.getElementById(
+        "subtituloConversacion"
+        );
+
+
+        const modoChat =
+        document.getElementById(
+        "modoChat"
+        );
+
+
+        const ayudaMensaje =
+        document.getElementById(
+        "ayudaMensaje"
+        );
+
+
+        const avatarConversacion =
+        document.getElementById(
+        "avatarConversacion"
+        );
+
+
+        const estadoConexion =
+        document.getElementById(
+        "estadoConexion"
+        );
+
+
+        const contadorCaracteres =
+        document.getElementById(
+        "contadorCaracteres"
+        );
+
+
+        // ====================================================
+        // ESTADO
+        // ====================================================
+
+        let usuarioSeleccionado = null;
+
+        let modoActual =
+        "general";
+
+
+        // ====================================================
+        // SIGNALR
+        // ====================================================
+
+        const conexion =
+        new signalR
+        .HubConnectionBuilder()
+        .withUrl("/chathub")
+        .withAutomaticReconnect()
+        .build();
+
+
+        // ====================================================
+        // UTILIDADES
+        // ====================================================
+
+        function obtenerInicial(
+        nombre
+        ) {
+
+        if (!nombre) {
+        return "?";
+        }
+
+
+        return nombre
+        .trim()
+        .charAt(0)
+        .toUpperCase();
+        }
+
+
+        function obtenerHora(
+        fecha
+        ) {
+
+        const fechaObjeto =
+        new Date(fecha);
+
+
+        return fechaObjeto
+        .toLocaleTimeString(
+        [],
+        {
+        hour:
+        "2-digit",
+
+        minute:
+        "2-digit"
+        }
+        );
+        }
+
+
+        function limpiarMensajes() {
+
+        mensajes.innerHTML =
+        "";
+        }
+
+
+        function actualizarEstadoVacio() {
+
+        const existenMensajes =
+        mensajes.querySelector(
+        ".mensaje-fila"
+        );
+
+
+        if (existenMensajes) {
+        return;
+        }
+
+
+        mensajes.innerHTML = `
+
+        <div class="chat-empty-state">
+
+        <div class="chat-empty-icon">
+
+        <i class="bi bi-chat-square-dots"></i>
+
+        </div>
+
+        <h5>
+        Sin mensajes todavía
+        </h5>
+
+        <p>
+        Los mensajes de esta conversación aparecerán aquí.
+        </p>
+
+        </div>
+        `;
+        }
+
+
+        // ====================================================
+        // MENSAJES
+        // ====================================================
+
+        function agregarMensaje(
+        remitente,
+        destinatario,
+        contenido,
+        fecha,
+        tipo
+        ) {
+
+        const estadoVacio =
+        mensajes.querySelector(
+        ".chat-empty-state"
+        );
+
+
+        if (estadoVacio) {
+
+        estadoVacio.remove();
+
+        }
+
+
+        const fila =
+        document.createElement(
+        "div"
+        );
+
+
+        const contenedorMensaje =
+        document.createElement(
+        "div"
+        );
+
+
+        const avatar =
+        document.createElement(
+        "div"
+        );
+
+
+        const burbuja =
+        document.createElement(
+        "div"
+        );
+
+
+        const titulo =
+        document.createElement(
+        "div"
+        );
+
+
+        const texto =
+        document.createElement(
+        "div"
+        );
+
+
+        const footer =
+        document.createElement(
+        "div"
+        );
+
+
+        const hora =
+        document.createElement(
+        "span"
+        );
+
+
+        fila.className =
+        "mensaje-fila";
+
+
+        contenedorMensaje.className =
+        "mensaje-contenedor";
+
+
+        avatar.className =
+        "mensaje-avatar";
+
+
+        burbuja.className =
+        "burbuja";
+
+
+        titulo.className =
+        "mensaje-titulo";
+
+
+        texto.className =
+        "mensaje-texto";
+
+
+        footer.className =
+        "mensaje-footer";
+
+
+        hora.className =
+        "mensaje-hora";
+
+
+        const esPropio =
+        remitente
+        .toLowerCase()
+        === usuarioActual;
+
+
+        // ================================================
+        // GENERAL
+        // ================================================
+
+        if (tipo === "general") {
+
+        fila.classList.add(
+        "mensaje-general"
+        );
+
+
+        burbuja.classList.add(
+        "burbuja-general"
+        );
+
+
+        avatar.classList.add(
+        "avatar-general"
+        );
+
+
+        avatar.innerHTML =
+        '<i class="bi bi-megaphone-fill"></i>';
+
+
+        titulo.innerHTML = `
+        <span>
+        ${remitente}
+        </span>
+
+        <span class="mensaje-tipo">
+        Comunicado
+        </span>
+        `;
+
+        }
+
+
+        // ================================================
+        // SUPERVISIÓN
+        // ================================================
+
+        else if (
+        tipo === "supervision"
+        ) {
+
+        fila.classList.add(
+        "mensaje-supervision"
+        );
+
+
+        burbuja.classList.add(
+        "burbuja-supervision"
+        );
+
+
+        avatar.classList.add(
+        "avatar-supervision"
+        );
+
+
+        avatar.innerHTML =
+        '<i class="bi bi-eye-fill"></i>';
+
+
+        titulo.innerHTML = `
+        <span>
+        Supervisión
+        </span>
+
+        <span class="mensaje-ruta">
+        ${remitente} → ${destinatario}
+        </span>
+        `;
+
+        }
+
+
+        // ================================================
+        // PROPIO
+        // ================================================
+
+        else if (esPropio) {
+
+        fila.classList.add(
+        "mensaje-propio"
+        );
+
+
+        burbuja.classList.add(
+        "burbuja-propia"
+        );
+
+
+        avatar.classList.add(
+        "avatar-propio"
+        );
+
+
+        avatar.textContent =
+        obtenerInicial(
+        remitente
+        );
+
+
+        titulo.textContent =
+        "Tú";
+
+        }
+
+
+        // ================================================
+        // RECIBIDO
+        // ================================================
+
+        else {
+
+        fila.classList.add(
+        "mensaje-recibido"
+        );
+
+
+        burbuja.classList.add(
+        "burbuja-recibida"
+        );
+
+
+        avatar.classList.add(
+        "avatar-recibido"
+        );
+
+
+        avatar.textContent =
+        obtenerInicial(
+        remitente
+        );
+
+
+        titulo.textContent =
+        remitente;
+
+        }
+
+
+        texto.textContent =
+        contenido;
+
+
+        hora.textContent =
+        obtenerHora(
+        fecha
+        );
+
+
+        footer.appendChild(
+        hora
+        );
+
+
+        burbuja.appendChild(
+        titulo
+        );
+
+
+        burbuja.appendChild(
+        texto
+        );
+
+
+        burbuja.appendChild(
+        footer
+        );
+
+
+        contenedorMensaje.appendChild(
+        avatar
+        );
+
+
+        contenedorMensaje.appendChild(
+        burbuja
+        );
+
+
+        fila.appendChild(
+        contenedorMensaje
+        );
+
+
+        mensajes.appendChild(
+        fila
+        );
+
+
+        mensajes.scrollTop =
+        mensajes.scrollHeight;
+        }
+
+
+        // ====================================================
+        // CANAL GENERAL
+        // ====================================================
+
+        function configurarModoGeneral() {
+
+        modoActual =
+        "general";
+
+
+        usuarioSeleccionado =
+        null;
+
+
+        document
+        .querySelectorAll(
+        ".usuario-item"
+        )
+        .forEach(
+        elemento =>
+        elemento
+        .classList
+        .remove(
+        "active"
+        )
+        );
+
+
+        btnCanalGeneral
+        .classList
+        .add(
+        "active"
+        );
+
+
+        tituloConversacion.textContent =
+        "Canal general";
+
+
+        subtituloConversacion.textContent =
+        "Comunicados internos";
+
+
+        modoChat.textContent =
+        "General";
+
+
+        modoChat.className =
+        "chat-mode-badge general";
+
+
+        avatarConversacion.className =
+        "chat-conversation-avatar general";
+
+
+        avatarConversacion.innerHTML =
+        '<i class="bi bi-megaphone-fill"></i>';
+
+
+        if (esAdministrador) {
+
+        mensajeInput.disabled =
+        false;
+
+
+        btnEnviar.disabled =
+        false;
+
+
+        mensajeInput.placeholder =
+        "Enviar comunicado general...";
+
+
+        ayudaMensaje.textContent =
+        "El comunicado será visible para todos.";
+
+        }
+        else {
+
+        mensajeInput.disabled =
+        true;
+
+
+        btnEnviar.disabled =
+        true;
+
+
+        mensajeInput.placeholder =
+        "Solo el administrador puede publicar aquí.";
+
+
+        ayudaMensaje.textContent =
+        "Seleccione un usuario para iniciar una conversación privada.";
+
+        }
+
+
+        limpiarMensajes();
+
+
+        conexion.invoke(
+        "CargarMensajesGenerales"
+        );
+
+        }
+
+
+        // ====================================================
+        // PRIVADO
+        // ====================================================
+
+        function configurarModoPrivado(
+        usuario
+        ) {
+
+        modoActual =
+        "privado";
+
+
+        usuarioSeleccionado =
+        usuario;
+
+
+        btnCanalGeneral
+        .classList
+        .remove(
+        "active"
+        );
+
+
+        tituloConversacion.textContent =
+        usuario.nombre;
+
+
+        subtituloConversacion.textContent =
+        usuario.rol +
+        " · En línea";
+
+
+        modoChat.textContent =
+        "Privado";
+
+
+        modoChat.className =
+        "chat-mode-badge private";
+
+
+        avatarConversacion.className =
+        "chat-conversation-avatar private";
+
+
+        avatarConversacion.textContent =
+        obtenerInicial(
+        usuario.nombre
+        );
+
+
+        mensajeInput.disabled =
+        false;
+
+
+        btnEnviar.disabled =
+        false;
+
+
+        mensajeInput.placeholder =
+        "Mensaje para " +
+        usuario.nombre +
+        "...";
+
+
+        ayudaMensaje.textContent =
+        "Conversación privada entre los participantes.";
+
+
+        limpiarMensajes();
+
+
+        conexion.invoke(
+        "CargarConversacion",
+        usuario.nombre
+        );
+
+        }
+
+
+        // ====================================================
+        // USUARIOS CONECTADOS
+        // ====================================================
+
+        conexion.on(
+        "UsuariosConectados",
+        function (usuarios) {
+
+        listaUsuarios.innerHTML =
+        "";
+
+
+        const otrosUsuarios =
+        usuarios.filter(
+        usuario =>
+        usuario.nombre
+        .toLowerCase()
+        !== usuarioActual
+        );
+
+
+        contadorUsuarios.textContent =
+        otrosUsuarios.length;
+
+
+        sinUsuarios.style.display =
+        otrosUsuarios.length === 0
+        ? "flex"
+        : "none";
+
+
+        otrosUsuarios.forEach(
+        function (usuario) {
+
+
+        const item =
+        document.createElement(
+        "button"
+        );
+
+
+        item.type =
+        "button";
+
+
+        item.className =
+        "usuario-item";
+
+
+        const avatar =
+        document.createElement(
+        "div"
+        );
+
+
+        avatar.className =
+        "usuario-avatar";
+
+
+        avatar.textContent =
+        obtenerInicial(
+        usuario.nombre
+        );
+
+
+        const contenido =
+        document.createElement(
+        "div"
+        );
+
+
+        contenido.className =
+        "usuario-contenido";
+
+
+        const nombre =
+        document.createElement(
+        "strong"
+        );
+
+
+        nombre.textContent =
+        usuario.nombre;
+
+
+        const rol =
+        document.createElement(
+        "span"
+        );
+
+
+        rol.textContent =
+        usuario.rol;
+
+
+        const estado =
+        document.createElement(
+        "span"
+        );
+
+
+        estado.className =
+        "usuario-online";
+
+
+        estado.innerHTML =
+        '<i class="bi bi-circle-fill"></i> En línea';
+
+
+        contenido.appendChild(
+        nombre
+        );
+
+
+        contenido.appendChild(
+        rol
+        );
+
+
+        contenido.appendChild(
+        estado
+        );
+
+
+        item.appendChild(
+        avatar
+        );
+
+
+        item.appendChild(
+        contenido
+        );
+
+
+        item.addEventListener(
+        "click",
+        function () {
+
+
+        document
+        .querySelectorAll(
+        ".usuario-item"
+        )
+        .forEach(
+        elemento =>
+        elemento
+        .classList
+        .remove(
+        "active"
+        )
+        );
+
+
+        item.classList.add(
+        "active"
+        );
+
+
+        configurarModoPrivado(
+        usuario
+        );
+
+        }
+        );
+
+
+        listaUsuarios.appendChild(
+        item
+        );
+
+        }
+        );
+
+        }
+        );
+
+
+        // ====================================================
+        // HISTORIAL PRIVADO
+        // ====================================================
+
+        conexion.on(
+        "CargarConversacion",
+        function (historial) {
+
+        limpiarMensajes();
+
+
+        historial.forEach(
+        function (mensaje) {
+
+        agregarMensaje(
+        mensaje.remitente,
+        mensaje.destinatario,
+        mensaje.contenido,
+        mensaje.fechaEnvio,
+        "privado"
+        );
+
+        }
+        );
+
+
+        actualizarEstadoVacio();
+
+        }
+        );
+
+
+        // ====================================================
+        // HISTORIAL GENERAL
+        // ====================================================
+
+        conexion.on(
+        "CargarMensajesGenerales",
+        function (historial) {
+
+        limpiarMensajes();
+
+
+        historial.forEach(
+        function (mensaje) {
+
+        agregarMensaje(
+        mensaje.remitente,
+        null,
+        mensaje.contenido,
+        mensaje.fechaEnvio,
+        "general"
+        );
+
+        }
+        );
+
+
+        actualizarEstadoVacio();
+
+        }
+        );
+
+
+        // ====================================================
+        // MENSAJE GENERAL
+        // ====================================================
+
+        conexion.on(
+        "RecibirMensajeGeneral",
+        function (
+        remitente,
+        contenido,
+        fecha
+        ) {
+
+        if (
+        modoActual ===
+        "general"
+        ) {
+
+        agregarMensaje(
+        remitente,
+        null,
+        contenido,
+        fecha,
+        "general"
+        );
+
+        }
+
+        }
+        );
+
+
+        // ====================================================
+        // MENSAJE PRIVADO
+        // ====================================================
+
+        conexion.on(
+        "RecibirMensajePrivado",
+        function (
+        remitente,
+        destinatario,
+        contenido,
+        fecha
+        ) {
+
+        if (
+        modoActual !==
+        "privado"
+        ) {
+        return;
+        }
+
+
+        const otroUsuario =
+        remitente.toLowerCase() === usuarioActual
+        ? destinatario
+        : remitente;
+
+
+        if (
+        !usuarioSeleccionado ||
+        usuarioSeleccionado.nombre.toLowerCase()
+        !== otroUsuario.toLowerCase()
+        ) {
+        return;
+        }
+
+
+        agregarMensaje(
+        remitente,
+        destinatario,
+        contenido,
+        fecha,
+        "privado"
+        );
+
+        }
+        );
+
+
+        // ====================================================
+        // SUPERVISIÓN
+        // ====================================================
+
+        conexion.on(
+        "RecibirMensajeSupervision",
+        function (
+        remitente,
+        destinatario,
+        contenido,
+        fecha
+        ) {
+
+        if (
+        !esAdministrador
+        ||
+        modoActual !== "general"
+        ) {
+        return;
+        }
+
+
+        agregarMensaje(
+        remitente,
+        destinatario,
+        contenido,
+        fecha,
+        "supervision"
+        );
+
+        }
+        );
+
+
+        // ====================================================
+        // ENVIAR
+        // ====================================================
+
+        btnEnviar.addEventListener(
+        "click",
+        async function () {
+
+        const contenido =
+        mensajeInput
+        .value
+        .trim();
+
+
+        if (!contenido) {
+
+        mostrarToast(
+        "Escriba un mensaje antes de enviarlo.",
+        "advertencia"
+        );
+
+        return;
+        }
+
+
+        try {
+
+
+        if (
+        modoActual ===
+        "general"
+        ) {
+
+        if (
+        !esAdministrador
+        ) {
+
+        mostrarToast(
+        "Solo el administrador puede publicar comunicados generales.",
+        "advertencia"
+        );
+
+        return;
+        }
+
+
+        await conexion.invoke(
+        "EnviarMensajeGeneral",
+        contenido
+        );
+
+        }
+        else {
+
+        if (
+        !usuarioSeleccionado
+        ) {
+
+        mostrarToast(
+        "Seleccione un usuario para enviar el mensaje.",
+        "advertencia"
+        );
+
+        return;
+        }
+
+
+        await conexion.invoke(
+        "EnviarMensajePrivado",
+        usuarioSeleccionado
+        .connectionId,
+        contenido
+        );
+
+        }
+
+
+        mensajeInput.value =
+        "";
+
+
+        contadorCaracteres.textContent =
+        "0/1000";
+
+
+        mensajeInput.focus();
+
+        }
+        catch (error) {
+
+        console.error(
+        error
+        );
+
+
+        mostrarToast(
+        "No se pudo enviar el mensaje. Intente nuevamente.",
+        "error"
+        );
+
+        }
+
+        }
+        );
+
+
+        // ====================================================
+        // ENTER
+        // ====================================================
+
+        mensajeInput.addEventListener(
+        "keydown",
+        function (event) {
+
+        if (
+        event.key ===
+        "Enter"
+        ) {
+
+        event.preventDefault();
+
+        btnEnviar.click();
+
+        }
+
+        }
+        );
+
+
+        // ====================================================
+        // CONTADOR
+        // ====================================================
+
+        mensajeInput.addEventListener(
+        "input",
+        function () {
+
+        contadorCaracteres.textContent =
+        mensajeInput.value.length +
+        "/1000";
+
+        }
+        );
+
+
+        // ====================================================
+        // CANAL GENERAL
+        // ====================================================
+
+        btnCanalGeneral.addEventListener(
+        "click",
+        function () {
+
+        configurarModoGeneral();
+
+        }
+        );
+
+
+        // ====================================================
+        // ESTADO SIGNALR
+        // ====================================================
+
+        conexion.onreconnecting(
+        function () {
+
+        estadoConexion
+        .classList
+        .add(
+        "offline"
+        );
+
+
+        subtituloConversacion.textContent =
+        "Reconectando...";
+
+        }
+        );
+
+
+        conexion.onreconnected(
+        function () {
+
+        estadoConexion
+        .classList
+        .remove(
+        "offline"
+        );
+
+
+        if (
+        modoActual ===
+        "general"
+        ) {
+
+        configurarModoGeneral();
+
+        }
+        else if (
+        usuarioSeleccionado
+        ) {
+
+        configurarModoPrivado(
+        usuarioSeleccionado
+        );
+
+        }
+
+        }
+        );
+
+
+        // ====================================================
+        // INICIAR
+        // ====================================================
+
+        conexion.start()
+
+        .then(
+        function () {
+
+        estadoConexion
+        .classList
+        .remove(
+        "offline"
+        );
+
+
+        configurarModoGeneral();
+
+        }
+        )
+
+        .catch(
+        function (error) {
+
+        console.error(
+        error
+        );
+
+
+        estadoConexion
+        .classList
+        .add(
+        "offline"
+        );
+
+
+        mostrarToast(
+        "No se pudo conectar con el servicio de chat.",
+        "error"
+        );
+
+        }
+        );
+
+        }
+        );
+
+
+        // ============================================================
+        // TOAST JAVASCRIPT
+        // ============================================================
+
+        function mostrarToast(
+        mensaje,
+        tipo = "error"
+        ) {
+
+        const contenedor =
+        document.querySelector(
+        ".nexo-toast-container"
+        );
+
+
+        if (!contenedor) {
+        return;
+        }
+
+
+        let claseHeader =
+        "bg-danger text-white";
+
+        let titulo =
+        "Ocurrió un error";
+
+        let icono =
+        "bi-exclamation-triangle-fill";
+
+
+        if (
+        tipo === "advertencia"
+        ) {
+
+        claseHeader =
+        "bg-warning text-dark";
+
+        titulo =
+        "Advertencia";
+
+        icono =
+        "bi-exclamation-circle-fill";
+
+        }
+
+
+        if (
+        tipo === "info"
+        ) {
+
+        claseHeader =
+        "bg-info text-dark";
+
+        titulo =
+        "Información";
+
+        icono =
+        "bi-info-circle-fill";
+
+        }
+
+
+        const elemento =
+        document.createElement(
+        "div"
+        );
+
+
+        elemento.className =
+        "toast nexo-toast border-0";
+
+
+        elemento.innerHTML = `
+
+        <div class="toast-header ${claseHeader}">
+
+        <i class="bi ${icono} me-2"></i>
+
+        <strong class="me-auto">
+        ${titulo}
+        </strong>
+
+        <button type="button"
+        class="btn-close
+        ${tipo === "error"
+        ? "btn-close-white"
+        : ""}"
+        data-bs-dismiss="toast"
+        aria-label="Cerrar">
+        </button>
+
+        </div>
+
+        <div class="toast-body">
+        ${mensaje}
+        </div>
+        `;
+
+
+        contenedor.appendChild(
+        elemento
+        );
+
+
+        const toast =
+        new bootstrap.Toast(
+        elemento,
+        {
+        delay:
+        4500,
+
+        autohide:
+        true
+        }
+        );
+
+
+        toast.show();
+
+
+        elemento.addEventListener(
+        "hidden.bs.toast",
+        function () {
+
+        elemento.remove();
+
+        }
+        );
+        }
+
+    </script>
+}

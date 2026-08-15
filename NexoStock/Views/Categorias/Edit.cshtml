@@ -1,44 +1,164 @@
 ﻿@model NexoStock.Models.Categoria
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Editar Categoría";
 }
 
-<h1>Edit</h1>
+<div class="productos-header">
 
-<h4>Categoria</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="IdCategoria" />
-            <div class="form-group">
-                <label asp-for="Nombre" class="control-label"></label>
-                <input asp-for="Nombre" class="form-control" />
-                <span asp-validation-for="Nombre" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Descripcion" class="control-label"></label>
-                <input asp-for="Descripcion" class="form-control" />
-                <span asp-validation-for="Descripcion" class="text-danger"></span>
-            </div>
-            <div class="form-group form-check">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="Activo" /> @Html.DisplayNameFor(model => model.Activo)
-                </label>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+    <div>
+
+        <h1 class="productos-title">
+            Editar Categoría
+        </h1>
+
+        <p class="productos-subtitle">
+            Actualiza la información de la categoría seleccionada.
+        </p>
+
     </div>
+
+    <div class="productos-header-icon">
+        <i class="bi bi-pencil-square"></i>
+    </div>
+
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
 
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+<div class="content-card p-4">
+
+    <form asp-action="Edit"
+          method="post">
+
+        <input type="hidden"
+               asp-for="IdCategoria" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger">
+        </div>
+
+
+        <div class="row g-4">
+
+            <!-- NOMBRE -->
+            <div class="col-md-8">
+
+                <label asp-for="Nombre"
+                       class="form-label fw-semibold">
+                </label>
+
+                <input asp-for="Nombre"
+                       class="form-control"
+                       placeholder="Ej. Tecnología" />
+
+                <span asp-validation-for="Nombre"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- ESTADO -->
+            <div class="col-md-4">
+
+                <label class="form-label fw-semibold d-block">
+                    Estado
+                </label>
+
+                <div class="form-check form-switch mt-2">
+
+                    <input asp-for="Activo"
+                           class="form-check-input"
+                           role="switch" />
+
+                    <label asp-for="Activo"
+                           class="form-check-label">
+                        Categoría activa
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <!-- DESCRIPCIÓN -->
+            <div class="col-12">
+
+                <label asp-for="Descripcion"
+                       class="form-label fw-semibold">
+                </label>
+
+                <textarea asp-for="Descripcion"
+                          class="form-control"
+                          rows="4"
+                              placeholder="Ingrese una descripción para la categoría">
+                </textarea>
+
+                    <span asp-validation-for="Descripcion"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <hr class="my-4" />
+
+
+            <div class="d-flex justify-content-between gap-2 flex-wrap">
+
+                <div>
+
+                    <a asp-action="Details"
+                           asp-route-id="@Model.IdCategoria"
+                           class="btn btn-outline-info px-4">
+
+                        <i class="bi bi-eye me-1"></i>
+
+                        Ver Detalles
+
+                    </a>
+
+                </div>
+
+
+                <div class="d-flex gap-2 flex-wrap">
+
+                    <a asp-action="Index"
+                           class="btn btn-outline-secondary px-4">
+
+                        <i class="bi bi-arrow-left me-1"></i>
+
+                        Cancelar
+
+                    </a>
+
+
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+
+                        <i class="bi bi-save-fill me-1"></i>
+
+                        Guardar Cambios
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    @section Scripts {
+
+        @{
+            await Html.RenderPartialAsync(
+                "_ValidationScriptsPartial"
+            );
+        }
+
+    }

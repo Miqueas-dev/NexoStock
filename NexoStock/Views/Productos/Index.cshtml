@@ -1,205 +1,511 @@
 ﻿@model IEnumerable<NexoStock.Models.Producto>
 
-@if (TempData["Mensaje"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @TempData["Mensaje"]
-
-        <button type="button"
-                class="btn-close"
-                data-bs-dismiss="alert"
-                aria-label="Cerrar">
-        </button>
-    </div>
-}
-
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Productos";
+
+    bool puedeGestionarInventario =
+        User.IsInRole("Administrador")
+        || User.IsInRole("Almacen");
+
+    bool esAdministrador =
+        User.IsInRole("Administrador");
 }
 
-<h1>Index</h1>
+<!-- CABECERA -->
+<div class="productos-header">
 
-@if (User.IsInRole("Administrador"))
+    <div>
+
+        <h1 class="productos-title">
+            Productos
+        </h1>
+
+        <p class="productos-subtitle">
+            Gestiona el catálogo, stock, precios y categorías
+            de los productos de NexoStock.
+        </p>
+
+    </div>
+
+    <div class="productos-header-icon">
+        <i class="bi bi-box-seam-fill"></i>
+    </div>
+
+</div>
+
+
+<!-- FILTROS -->
+@if (puedeGestionarInventario)
 {
-    <h1>Productos</h1>
+    <div class="productos-filter-card">
 
-<form class="row g-3 mb-3"
-      asp-action="ObtenerProductos"
-      method="get">
+        <div class="productos-filter-title">
 
-    <div class="col-md-4">
-        <label class="form-label">Nombre</label>
-        <input type="text"
-               name="nombre"
-               value="@ViewBag.Nombre"
-               class="form-control"
-               placeholder="Buscar por nombre" />
-    </div>
+            <i class="bi bi-funnel-fill"></i>
 
-    <div class="col-md-3">
-        <label class="form-label">Precio mínimo</label>
-        <input type="number"
-               name="precioMinimo"
-               value="@ViewBag.PrecioMinimo"
-               min="0"
-               step="0.01"
-               class="form-control" />
-    </div>
+            Buscar productos
 
-    <input type="hidden"
-           name="paginaActual"
-           value="1" />
+        </div>
 
-    <input type="hidden"
-           name="elementosPorPagina"
-           value="5" />
 
-    <div class="col-md-5 d-flex align-items-end gap-2">
-        <button type="submit" class="btn btn-primary">
-            Buscar
-        </button>
+        <form asp-action="ObtenerProductos"
+              method="get"
+              class="row g-3 align-items-end">
 
-        <a asp-action="Index" class="btn btn-secondary">
-            Limpiar
-        </a>
 
-        @if (User.IsInRole("Administrador"))
-        {
-            <a asp-action="Create" class="btn btn-success">
-                Nuevo producto
-            </a>
-        }
-    </div>
-</form>
-}
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Nombre)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Descripcion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Precio)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Stock)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Categoria)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Activo)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Nombre)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Descripcion)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Precio)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Stock)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Categoria.Nombre)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Activo)
-            </td>
-           <td>
-    @if (User.IsInRole("Administrador"))
-    {
-        <a asp-action="Edit"
-           asp-route-id="@item.IdProducto">
-            Editar
-        </a>
+            <div class="col-lg-4 col-md-6">
 
-        <span> | </span>
-    }
+                <label class="filter-label">
+                    Nombre del producto
+                </label>
 
-    <a asp-action="Details"
-       asp-route-id="@item.IdProducto">
-        Detalles
-    </a>
+                <div class="input-group">
 
-    @if (User.IsInRole("Administrador"))
-    {
-        <span> | </span>
+                    <span class="input-group-text bg-white">
+                        <i class="bi bi-search"></i>
+                    </span>
 
-        <a asp-action="Delete"
-           asp-route-id="@item.IdProducto">
-            Eliminar
-        </a>
-    }
-</td>
-        </tr>
-}
-    </tbody>
-</table>
+                    <input type="text"
+                           name="nombre"
+                           value="@ViewBag.Nombre"
+                           class="form-control"
+                           placeholder="Ej. Laptop Lenovo" />
 
-<div class="d-flex justify-content-between align-items-center">
-    <span class="text-muted">
-        Total de productos: @ViewBag.TotalRegistros
-    </span>
+                </div>
 
-    <nav aria-label="Paginación de productos">
-        <ul class="pagination mb-0">
-            <li class="page-item
-                @(ViewBag.PaginaActual == 1 ? "disabled" : "")">
+            </div>
 
-                <a class="page-link"
-                   asp-action="ObtenerProductos"
-                   asp-route-nombre="@ViewBag.Nombre"
-                   asp-route-precioMinimo="@ViewBag.PrecioMinimo"
-                   asp-route-paginaActual="@(ViewBag.PaginaActual - 1)"
-                   asp-route-elementosPorPagina="@ViewBag.ElementosPorPagina">
-                    Anterior
-                </a>
-            </li>
 
-            @for (int pagina = 1;
-                  pagina <= ViewBag.TotalPaginas;
-                  pagina++)
-            {
-                <li class="page-item
-                    @(pagina == ViewBag.PaginaActual ? "active" : "")">
+            <div class="col-lg-3 col-md-6">
 
-                    <a class="page-link"
-                       asp-action="ObtenerProductos"
-                       asp-route-nombre="@ViewBag.Nombre"
-                       asp-route-precioMinimo="@ViewBag.PrecioMinimo"
-                       asp-route-paginaActual="@pagina"
-                       asp-route-elementosPorPagina="@ViewBag.ElementosPorPagina">
-                        @pagina
+                <label class="filter-label">
+                    Precio mínimo
+                </label>
+
+                <div class="input-group">
+
+                    <span class="input-group-text bg-white">
+                        S/
+                    </span>
+
+                    <input type="number"
+                           name="precioMinimo"
+                           value="@ViewBag.PrecioMinimo"
+                           min="0"
+                           step="0.01"
+                           class="form-control" />
+
+                </div>
+
+            </div>
+
+
+            <input type="hidden"
+                   name="paginaActual"
+                   value="1" />
+
+            <input type="hidden"
+                   name="elementosPorPagina"
+                   value="5" />
+
+
+            <div class="col-lg-5">
+
+                <div class="d-flex gap-2 flex-wrap">
+
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+
+                        <i class="bi bi-search me-1"></i>
+
+                        Buscar
+
+                    </button>
+
+
+                    <a asp-action="Index"
+                           class="btn btn-outline-secondary px-4">
+
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+
+                        Limpiar
+
                     </a>
-                </li>
-            }
 
-            <li class="page-item
-                @(ViewBag.PaginaActual == ViewBag.TotalPaginas
-                    ? "disabled"
-                    : "")">
 
-                <a class="page-link"
-                   asp-action="ObtenerProductos"
-                   asp-route-nombre="@ViewBag.Nombre"
-                   asp-route-precioMinimo="@ViewBag.PrecioMinimo"
-                   asp-route-paginaActual="@(ViewBag.PaginaActual + 1)"
-                   asp-route-elementosPorPagina="@ViewBag.ElementosPorPagina">
-                    Siguiente
-                </a>
-            </li>
-        </ul>
-    </nav>
+                    @if (esAdministrador)
+                    {
+                        <a asp-action="Create"
+                               class="btn btn-success px-4">
+
+                            <i class="bi bi-plus-lg me-1"></i>
+
+                            Nuevo producto
+
+                        </a>
+                    }
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+}
+
+
+<!-- TABLA -->
+<div class="productos-table-card">
+
+    <div class="productos-table-header">
+
+        <h5>
+            <i class="bi bi-boxes me-2"></i>
+
+            Catálogo de productos
+        </h5>
+
+        <span class="productos-count">
+            @ViewBag.TotalRegistros productos
+        </span>
+
+    </div>
+
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+
+            <table class="table productos-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Producto
+                        </th>
+
+                        <th>
+                            Descripción
+                        </th>
+
+                        <th>
+                            Precio
+                        </th>
+
+                        <th>
+                            Stock
+                        </th>
+
+                        <th>
+                            Categoría
+                        </th>
+
+                        <th>
+                            Estado
+                        </th>
+
+                        <th>
+                            Acciones
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <!-- PRODUCTO -->
+                            <td>
+
+                                <div class="producto-nombre">
+                                    @item.Nombre
+                                </div>
+
+                                <small class="text-muted">
+                                    ID #@item.IdProducto
+                                </small>
+
+                            </td>
+
+
+                            <!-- DESCRIPCIÓN -->
+                            <td>
+
+                                <span class="producto-descripcion">
+
+                                    @if (string.IsNullOrWhiteSpace(item.Descripcion))
+                                    {
+                                        <span class="text-muted">
+                                            Sin descripción
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        @item.Descripcion
+                                    }
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- PRECIO -->
+                            <td>
+
+                                <span class="producto-precio">
+                                    S/ @item.Precio.ToString("N2")
+                                </span>
+
+                            </td>
+
+
+                            <!-- STOCK -->
+                            <td>
+
+                                @{
+                                    string claseStock;
+
+                                    if (item.Stock <= 5)
+                                    {
+                                        claseStock = "stock-bajo";
+                                    }
+                                    else if (item.Stock <= 10)
+                                    {
+                                        claseStock = "stock-medio";
+                                    }
+                                    else
+                                    {
+                                        claseStock = "stock-alto";
+                                    }
+                                }
+
+                                <span class="stock-badge @claseStock">
+
+                                    <i class="bi bi-box-seam me-1"></i>
+
+                                    @item.Stock
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- CATEGORÍA -->
+                            <td>
+
+                                <span class="badge bg-light text-dark border">
+
+                                    <i class="bi bi-tag-fill me-1"></i>
+
+                                    @item.Categoria?.Nombre
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- ESTADO -->
+                            <td>
+
+                                @if (item.Activo)
+                                {
+                                    <span class="estado-activo">
+
+                                        <i class="bi bi-check-circle-fill"></i>
+
+                                        Activo
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="estado-inactivo">
+
+                                        <i class="bi bi-dash-circle-fill"></i>
+
+                                        Inactivo
+
+                                    </span>
+                                }
+
+                            </td>
+
+
+                            <!-- ACCIONES -->
+                            <td>
+
+                                <div class="acciones-producto">
+
+
+                                    <a asp-action="Details"
+                                           asp-route-id="@item.IdProducto"
+                                           class="accion-btn accion-detalle"
+                                           title="Ver detalles">
+
+                                        <i class="bi bi-eye-fill"></i>
+
+                                    </a>
+
+
+                                    @if (esAdministrador)
+                                    {
+                                        <a asp-action="Edit"
+                                               asp-route-id="@item.IdProducto"
+                                               class="accion-btn accion-editar"
+                                               title="Editar producto">
+
+                                            <i class="bi bi-pencil-fill"></i>
+
+                                        </a>
+
+
+                                        <a asp-action="Delete"
+                                               asp-route-id="@item.IdProducto"
+                                               class="accion-btn accion-eliminar"
+                                               title="Eliminar producto">
+
+                                            <i class="bi bi-trash3-fill"></i>
+
+                                        </a>
+                                    }
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+    else
+    {
+        <div class="productos-empty">
+
+            <div class="productos-empty-icon">
+                <i class="bi bi-box2"></i>
+            </div>
+
+            <h5>
+                No se encontraron productos
+            </h5>
+
+            <p>
+                Intenta modificar los filtros de búsqueda.
+            </p>
+
+        </div>
+    }
+
+
+    <!-- PAGINACIÓN -->
+    <div class="productos-footer">
+
+        <span class="productos-total">
+
+            <i class="bi bi-boxes me-1"></i>
+
+            Total de productos:
+
+            <strong>
+                @ViewBag.TotalRegistros
+            </strong>
+
+        </span>
+
+
+        @if (ViewBag.TotalPaginas != null
+                     && ViewBag.TotalPaginas > 0)
+        {
+            <nav aria-label="Paginación de productos">
+
+                <ul class="pagination mb-0">
+
+
+                    <!-- ANTERIOR -->
+                    <li class="page-item
+                        @(ViewBag.PaginaActual == 1
+                                                    ? "disabled"
+                                                    : "")">
+
+                        <a class="page-link"
+                               asp-action="ObtenerProductos"
+                               asp-route-nombre="@ViewBag.Nombre"
+                               asp-route-precioMinimo="@ViewBag.PrecioMinimo"
+                               asp-route-paginaActual="@(ViewBag.PaginaActual - 1)"
+                               asp-route-elementosPorPagina="@ViewBag.ElementosPorPagina"
+                               title="Página anterior">
+
+                            <i class="bi bi-chevron-left"></i>
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- NÚMEROS -->
+                    @for (
+                                            int pagina = 1;
+                                            pagina <= ViewBag.TotalPaginas;
+                                            pagina++)
+                    {
+                        <li class="page-item
+                            @(pagina == ViewBag.PaginaActual
+                                                            ? "active"
+                                                            : "")">
+
+                            <a class="page-link"
+                                   asp-action="ObtenerProductos"
+                                   asp-route-nombre="@ViewBag.Nombre"
+                                   asp-route-precioMinimo="@ViewBag.PrecioMinimo"
+                                   asp-route-paginaActual="@pagina"
+                                   asp-route-elementosPorPagina="@ViewBag.ElementosPorPagina">
+
+                                @pagina
+
+                            </a>
+
+                        </li>
+                    }
+
+
+                    <!-- SIGUIENTE -->
+                    <li class="page-item
+                        @(ViewBag.PaginaActual == ViewBag.TotalPaginas
+                                                    ? "disabled"
+                                                    : "")">
+
+                        <a class="page-link"
+                               asp-action="ObtenerProductos"
+                               asp-route-nombre="@ViewBag.Nombre"
+                               asp-route-precioMinimo="@ViewBag.PrecioMinimo"
+                               asp-route-paginaActual="@(ViewBag.PaginaActual + 1)"
+                               asp-route-elementosPorPagina="@ViewBag.ElementosPorPagina"
+                               title="Página siguiente">
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+
+                    </li>
+
+                </ul>
+
+            </nav>
+        }
+
+    </div>
+
 </div>

@@ -1,111 +1,1238 @@
-﻿<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+﻿@using Microsoft.AspNetCore.Identity
+@using NexoStock.Models
 
-    <title>@ViewData["Title"] - NexoStock</title>
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    var usuarioActual = await UserManager.GetUserAsync(User);
+
+    string nombreUsuario =
+        usuarioActual?.NombreCompleto
+        ?? User.Identity?.Name
+        ?? "Usuario";
+
+    string correoUsuario =
+        usuarioActual?.Email
+        ?? User.Identity?.Name
+        ?? "";
+
+    string rolActual = "Sin rol";
+
+    if (User.IsInRole("Administrador"))
+    {
+        rolActual = "Administrador";
+    }
+    else if (User.IsInRole("Vendedor"))
+    {
+        rolActual = "Vendedor";
+    }
+    else if (User.IsInRole("Almacen"))
+    {
+        rolActual = "Almacen";
+    }
+
+    string inicial =
+        !string.IsNullOrWhiteSpace(nombreUsuario)
+            ? nombreUsuario.Substring(0, 1).ToUpper()
+            : "U";
+}
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>
+        @ViewData["Title"] - NexoStock
+    </title>
+
+    <link rel="icon"
+          type="image/png"
+          sizes="32x32"
+          href="~/images/branding/nexostock-favicon-32x32.png"
+          asp-append-version="true" />
 
     <link rel="stylesheet"
           href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
     <link rel="stylesheet"
           href="~/css/site.css"
           asp-append-version="true" />
 
-    <link rel="stylesheet"
-          href="~/NexoStock.styles.css"
-          asp-append-version="true" />
+    <style>
+
+            :root {
+                --nexo-navy: #08111f;
+                --nexo-navy-soft: #101c2d;
+                --nexo-indigo: #5b5cf0;
+                --nexo-indigo-dark: #4948d8;
+                --nexo-cyan: #22c7e8;
+                --nexo-green: #20b486;
+                --nexo-warning: #f5b942;
+                --nexo-danger: #ef5350;
+                --nexo-background: #f4f7fb;
+                --nexo-card: #ffffff;
+                --nexo-text: #172033;
+                --nexo-muted: #718096;
+                --nexo-border: #e3e8ef;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            html,
+            body {
+                min-height: 100%;
+            }
+
+            body {
+                margin: 0;
+                background: var(--nexo-background);
+                color: var(--nexo-text);
+                font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            }
+
+
+            /* =========================
+                       ESTRUCTURA GENERAL
+                    ========================== */
+
+            .nexo-shell {
+                min-height: 100vh;
+                display: flex;
+            }
+
+            .nexo-sidebar {
+                width: 270px;
+                min-height: 100vh;
+                background: linear-gradient( 180deg, var(--nexo-navy) 0%, #0c1728 100% );
+                color: white;
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                display: flex;
+                flex-direction: column;
+                z-index: 1000;
+                box-shadow: 12px 0 35px rgba(8, 17, 31, .08);
+            }
+
+
+            .nexo-main {
+                margin-left: 270px;
+                width: calc(100% - 270px);
+                min-height: 100vh;
+            }
+
+
+            /* =========================
+                       LOGO
+                    ========================== */
+
+            .nexo-brand {
+                min-height: 92px;
+                display: flex;
+                align-items: center;
+                padding: 0 24px;
+                border-bottom: 1px solid rgba(255, 255, 255, .08);
+            }
+
+
+            .nexo-brand-icon {
+                width: 46px;
+                height: 46px;
+                border-radius: 14px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: linear-gradient( 135deg, var(--nexo-indigo), var(--nexo-cyan) );
+                color: white;
+                font-size: 22px;
+                font-weight: 800;
+                margin-right: 14px;
+                box-shadow: 0 9px 22px rgba(91, 92, 240, .30);
+            }
+
+
+            .nexo-brand-title {
+                margin: 0;
+                font-size: 23px;
+                font-weight: 800;
+                letter-spacing: -.4px;
+            }
+
+
+            .nexo-brand-subtitle {
+                color: #8491a5;
+                font-size: 11px;
+                margin-top: 2px;
+            }
+
+
+            /* =========================
+                       MENÚ
+                    ========================== */
+
+            .nexo-menu {
+                padding: 22px 15px;
+                flex: 1;
+                overflow-y: auto;
+            }
+
+
+            .nexo-menu-section {
+                color: #65738a;
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 1.3px;
+                padding: 10px 14px 8px;
+            }
+
+
+            .nexo-nav-link {
+                color: #c5ceda;
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                gap: 13px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 11px;
+                margin-bottom: 5px;
+                transition: all .18s ease;
+                font-size: 15px;
+            }
+
+
+                .nexo-nav-link i {
+                    font-size: 18px;
+                    width: 23px;
+                    text-align: center;
+                }
+
+
+                .nexo-nav-link:hover {
+                    color: white;
+                    background: rgba(255, 255, 255, .07);
+                    transform: translateX(2px);
+                }
+
+
+                .nexo-nav-link.active {
+                    color: white;
+                    background: linear-gradient( 135deg, rgba(91, 92, 240, .95), rgba(34, 199, 232, .85) );
+                    box-shadow: 0 8px 20px rgba(91, 92, 240, .22);
+                }
+
+
+            /* =========================
+                       SIDEBAR FOOTER
+                    ========================== */
+
+            .nexo-sidebar-footer {
+                padding: 18px;
+                border-top: 1px solid rgba(255, 255, 255, .08);
+            }
+
+
+            .nexo-system-status {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 12px;
+                color: #8491a5;
+            }
+
+
+            .nexo-status-dot {
+                width: 8px;
+                height: 8px;
+                background: var(--nexo-green);
+                border-radius: 50%;
+                box-shadow: 0 0 0 4px rgba(32, 180, 134, .12);
+            }
+
+
+            /* =========================
+                       HEADER
+                    ========================== */
+
+            .nexo-topbar {
+                height: 92px;
+                background: white;
+                border-bottom: 1px solid var(--nexo-border);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 32px;
+                position: sticky;
+                top: 0;
+                z-index: 900;
+            }
+
+
+            .nexo-page-context h5 {
+                margin: 0;
+                font-size: 18px;
+                font-weight: 700;
+            }
+
+
+            .nexo-page-context span {
+                color: var(--nexo-muted);
+                font-size: 13px;
+            }
+
+
+            /* =========================
+                       USUARIO
+                    ========================== */
+
+            .nexo-user-area {
+                display: flex;
+                align-items: center;
+                gap: 13px;
+            }
+
+
+            .nexo-avatar {
+                width: 43px;
+                height: 43px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: linear-gradient( 135deg, var(--nexo-indigo), var(--nexo-cyan) );
+                color: white;
+                font-weight: 800;
+            }
+
+
+            .nexo-user-info {
+                line-height: 1.25;
+            }
+
+
+            .nexo-user-name {
+                font-size: 14px;
+                font-weight: 700;
+            }
+
+
+            .nexo-user-role {
+                font-size: 12px;
+                color: var(--nexo-muted);
+            }
+
+
+            .nexo-logout-button {
+                border: 1px solid var(--nexo-border);
+                background: white;
+                color: var(--nexo-text);
+                border-radius: 9px;
+                padding: 8px 13px;
+                transition: .18s;
+            }
+
+
+                .nexo-logout-button:hover {
+                    border-color: var(--nexo-danger);
+                    color: var(--nexo-danger);
+                    background: #fff6f6;
+                }
+
+
+            /* =========================
+                       CONTENIDO
+                    ========================== */
+
+            .nexo-content {
+                padding: 32px;
+            }
+
+
+            .nexo-content-container {
+                max-width: 1500px;
+                margin: 0 auto;
+            }
+
+
+            /* =========================
+                       COMPONENTES GENERALES
+                    ========================== */
+
+            .card {
+                border: 1px solid var(--nexo-border);
+                border-radius: 14px;
+                box-shadow: 0 8px 30px rgba(30, 50, 80, .04);
+            }
+
+
+            .table {
+                --bs-table-bg: transparent;
+            }
+
+
+                .table thead th {
+                    color: #52617a;
+                    font-size: 13px;
+                    font-weight: 700;
+                    background: #f8fafc;
+                    border-bottom: 1px solid var(--nexo-border);
+                }
+
+
+                .table td {
+                    vertical-align: middle;
+                    border-color: var(--nexo-border);
+                }
+
+
+            .btn-primary {
+                border: none;
+                background: linear-gradient( 135deg, var(--nexo-indigo), #7257ef );
+            }
+
+
+                .btn-primary:hover {
+                    background: linear-gradient( 135deg, var(--nexo-indigo-dark), #5c44d4 );
+                }
+
+
+            .btn-success {
+                border: none;
+                background: var(--nexo-green);
+            }
+
+
+            .form-control,
+            .form-select {
+                border: 1px solid #d8dee8;
+                border-radius: 9px;
+                min-height: 43px;
+            }
+
+
+                .form-control:focus,
+                .form-select:focus {
+                    border-color: var(--nexo-indigo);
+                    box-shadow: 0 0 0 .20rem rgba(91, 92, 240, .12);
+                }
+
+
+            /* =========================
+                       TOAST NEXOSTOCK
+                    ========================== */
+
+            .nexo-toast-container {
+                z-index: 2100;
+                margin-top: 76px;
+            }
+
+
+            .nexo-toast {
+                min-width: 340px;
+                max-width: 420px;
+                border-radius: 12px;
+                overflow: hidden;
+                background: white;
+                border: 1px solid var(--nexo-border);
+                box-shadow: 0 14px 40px rgba(23, 32, 51, .16);
+            }
+
+
+                .nexo-toast .toast-header {
+                    border-bottom: none;
+                    padding: 11px 14px;
+                }
+
+
+                .nexo-toast .toast-body {
+                    padding: 14px 16px;
+                    color: var(--nexo-text);
+                    font-size: 14px;
+                    background: white;
+                }
+
+
+            /* =========================
+                       MOBILE
+                    ========================== */
+
+            .nexo-mobile-toggle {
+                display: none;
+            }
+
+
+            @@media (max-width: 991px) {
+
+                .nexo-sidebar {
+                    transform: translateX(-100%);
+                    transition: transform .25s ease;
+                }
+
+
+                    .nexo-sidebar.open {
+                        transform: translateX(0);
+                    }
+
+
+                .nexo-main {
+                    margin-left: 0;
+                    width: 100%;
+                }
+
+
+                .nexo-mobile-toggle {
+                    display: inline-flex;
+                }
+
+
+                .nexo-content {
+                    padding: 22px 16px;
+                }
+
+
+                .nexo-topbar {
+                    padding: 0 16px;
+                }
+
+
+                .nexo-page-context {
+                    display: none;
+                }
+
+
+                .nexo-user-info {
+                    display: none;
+                }
+
+
+                .nexo-toast-container {
+                    margin-top: 64px;
+                    left: 12px !important;
+                    right: 12px !important;
+                }
+
+
+                .nexo-toast {
+                    min-width: 0;
+                    max-width: none;
+                    width: 100%;
+                }
+            }
+
+    </style>
+
 </head>
 
+
 <body>
-    <div class="app-shell">
 
-        <aside class="sidebar" id="sidebar">
 
-            <a class="sidebar-brand"
-                   asp-area=""
-                   asp-controller="Home"
-                   asp-action="Index">
+    <!-- =========================================================
+         NOTIFICACIONES GLOBALES
+    ========================================================== -->
 
-                <span class="brand-mark">N</span>
-                <span>NexoStock</span>
-            </a>
+    <div class="toast-container
+        position-fixed
+        top-0
+        end-0
+        p-3
+        nexo-toast-container">
 
-            <nav class="sidebar-nav"
-                 aria-label="Navegación principal">
 
-                <a class="sidebar-link"
-                       asp-area=""
-                       asp-controller="Home"
-                       asp-action="Index">
-                    Inicio
-                </a>
+        <!-- ÉXITO -->
+        @if (TempData["Mensaje"] != null)
+        {
+            <div class="toast
+                nexo-toast
+                border-0"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true"
+                 data-bs-autohide="true"
+                 data-bs-delay="4000">
 
-                @if (User.IsInRole("Administrador")
-                    || User.IsInRole("Vendedor"))
-                {
-                    <a class="sidebar-link"
-                           asp-area=""
-                           asp-controller="Productos"
-                           asp-action="Index">
-                        Productos
+                <div class="toast-header
+                    bg-success
+                    text-white">
+
+                    <i class="bi
+                        bi-check-circle-fill
+                        me-2">
+                    </i>
+
+                    <strong class="me-auto">
+                        Operación completada
+                    </strong>
+
+                    <button type="button"
+                            class="btn-close
+                        btn-close-white"
+                            data-bs-dismiss="toast"
+                            aria-label="Cerrar">
+                    </button>
+
+                </div>
+
+                <div class="toast-body">
+                    @TempData["Mensaje"]
+                </div>
+
+            </div>
+        }
+
+
+        <!-- ERROR -->
+        @if (TempData["Error"] != null)
+        {
+            <div class="toast
+                nexo-toast
+                border-0"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true"
+                 data-bs-autohide="true"
+                 data-bs-delay="6000">
+
+                <div class="toast-header
+                    bg-danger
+                    text-white">
+
+                    <i class="bi
+                        bi-exclamation-triangle-fill
+                        me-2">
+                    </i>
+
+                    <strong class="me-auto">
+                        Ocurrió un error
+                    </strong>
+
+                    <button type="button"
+                            class="btn-close
+                        btn-close-white"
+                            data-bs-dismiss="toast"
+                            aria-label="Cerrar">
+                    </button>
+
+                </div>
+
+                <div class="toast-body">
+                    @TempData["Error"]
+                </div>
+
+            </div>
+        }
+
+
+        <!-- ADVERTENCIA -->
+        @if (TempData["Advertencia"] != null)
+        {
+            <div class="toast
+                nexo-toast
+                border-0"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true"
+                 data-bs-autohide="true"
+                 data-bs-delay="5000">
+
+                <div class="toast-header
+                    bg-warning
+                    text-dark">
+
+                    <i class="bi
+                        bi-exclamation-circle-fill
+                        me-2">
+                    </i>
+
+                    <strong class="me-auto">
+                        Advertencia
+                    </strong>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="toast"
+                            aria-label="Cerrar">
+                    </button>
+
+                </div>
+
+                <div class="toast-body">
+                    @TempData["Advertencia"]
+                </div>
+
+            </div>
+        }
+
+
+        <!-- INFORMACIÓN -->
+        @if (TempData["Info"] != null)
+        {
+            <div class="toast
+                nexo-toast
+                border-0"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true"
+                 data-bs-autohide="true"
+                 data-bs-delay="4000">
+
+                <div class="toast-header
+                    bg-info
+                    text-dark">
+
+                    <i class="bi
+                        bi-info-circle-fill
+                        me-2">
+                    </i>
+
+                    <strong class="me-auto">
+                        Información
+                    </strong>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="toast"
+                            aria-label="Cerrar">
+                    </button>
+
+                </div>
+
+                <div class="toast-body">
+                    @TempData["Info"]
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+
+    <!-- =========================================================
+         USUARIO AUTENTICADO
+    ========================================================== -->
+    @if (SignInManager.IsSignedIn(User))
+    {
+
+        <div class="nexo-shell">
+
+
+            <!-- =================================================
+                 SIDEBAR
+            ================================================== -->
+
+            <aside id="nexoSidebar"
+                   class="nexo-sidebar">
+
+
+                <!-- BRAND -->
+
+                <div class="nexo-brand">
+
+                    <div class="nexo-brand-icon">
+                        N
+                    </div>
+
+                    <div>
+
+                        <h1 class="nexo-brand-title">
+                            NexoStock
+                        </h1>
+
+                        <div class="nexo-brand-subtitle">
+                            Gestión comercial
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     MENÚ
+                ================================================== -->
+
+                <nav class="nexo-menu">
+
+
+                    <!-- PRINCIPAL -->
+
+                    <div class="nexo-menu-section">
+                        Principal
+                    </div>
+
+
+                    <a asp-controller="Home"
+                           asp-action="Index"
+                           class="nexo-nav-link">
+
+                        <i class="bi bi-grid-1x2-fill"></i>
+
+                        <span>
+                            Dashboard
+                        </span>
+
                     </a>
 
-                    <a class="sidebar-link"
-                           asp-area=""
-                           asp-controller="Clientes"
-                           asp-action="Index">
-                        Clientes
+
+                    <!-- =================================================
+                         INVENTARIO
+                         Administrador + Almacen
+                    ================================================== -->
+                    @if (
+                                            User.IsInRole("Administrador")
+                                            ||
+                                            User.IsInRole("Almacen")
+                                        )
+                    {
+
+                        <div class="nexo-menu-section">
+                            Inventario
+                        </div>
+
+
+                        <a asp-controller="Productos"
+                               asp-action="Index"
+                               class="nexo-nav-link">
+
+                            <i class="bi bi-box-seam-fill"></i>
+
+                            <span>
+                                Productos
+                            </span>
+
+                        </a>
+
+
+                        <a asp-controller="Categorias"
+                               asp-action="Index"
+                               class="nexo-nav-link">
+
+                            <i class="bi bi-tags-fill"></i>
+
+                            <span>
+                                Categorías
+                            </span>
+
+                        </a>
+
+                    }
+
+
+                    <!-- =================================================
+                         COMERCIAL
+                         Administrador + Vendedor
+                    ================================================== -->
+                    @if (
+                                            User.IsInRole("Administrador")
+                                            ||
+                                            User.IsInRole("Vendedor")
+                                        )
+                    {
+
+                        <div class="nexo-menu-section">
+                            Comercial
+                        </div>
+
+
+                        <a asp-controller="Clientes"
+                               asp-action="Index"
+                               class="nexo-nav-link">
+
+                            <i class="bi bi-people-fill"></i>
+
+                            <span>
+                                Clientes
+                            </span>
+
+                        </a>
+
+
+                        <a asp-controller="Ventas"
+                               asp-action="Listado"
+                               class="nexo-nav-link">
+
+                            <i class="bi bi-receipt-cutoff"></i>
+
+                            <span>
+                                Ventas
+                            </span>
+
+                        </a>
+
+
+                        <a asp-controller="Ventas"
+                               asp-action="Registrar"
+                               class="nexo-nav-link">
+
+                            <i class="bi bi-cart-plus-fill"></i>
+
+                            <span>
+                                Nueva Venta
+                            </span>
+
+                        </a>
+
+                    }
+
+
+                    <!-- =================================================
+                         COMUNICACIÓN
+                    ================================================== -->
+
+                    <div class="nexo-menu-section">
+                        Comunicación
+                    </div>
+
+
+                    <a asp-controller="Chat"
+                           asp-action="Index"
+                           class="nexo-nav-link">
+
+                        <i class="bi bi-chat-dots-fill"></i>
+
+                        <span>
+                            Chat interno
+                        </span>
+
                     </a>
+
 
                     @if (User.IsInRole("Administrador"))
                     {
-                        <a class="sidebar-link"
-                               asp-area=""
-                               asp-controller="Categorias"
-                               asp-action="Index">
-                            Categorías
+
+                        <a asp-controller="Chat"
+                               asp-action="Historial"
+                               class="nexo-nav-link">
+
+                            <i class="bi bi-shield-check"></i>
+
+                            <span>
+                                Auditoría Chat
+                            </span>
+
                         </a>
+
                     }
-                }
 
-            </nav>
-        </aside>
 
-        <div class="app-main">
+                    <!-- =================================================
+                         SISTEMA
+                         Solo Administrador
+                    ================================================== -->
+                    @if (User.IsInRole("Administrador"))
+                    {
 
-            <header class="topbar">
+                        <div class="nexo-menu-section">
+                            Sistema
+                        </div>
 
-                <button class="mobile-menu-button"
-                        type="button"
-                        data-sidebar-toggle
-                        aria-controls="sidebar"
-                        aria-expanded="false">
-                    Menú
-                </button>
 
-                <partial name="_LoginPartial" />
+                        <a href="/swagger"
+                               class="nexo-nav-link">
 
-            </header>
+                            <i class="bi bi-braces-asterisk"></i>
 
-            <main class="main-content"
-                  role="main">
+                            <span>
+                                Swagger API
+                            </span>
 
-                @RenderBody()
+                        </a>
+
+                    }
+
+                </nav>
+
+
+                <!-- =================================================
+                     FOOTER SIDEBAR
+                ================================================== -->
+
+                <div class="nexo-sidebar-footer">
+
+                    <div class="nexo-system-status">
+
+                        <span class="nexo-status-dot">
+                        </span>
+
+                        <span>
+                            Sistema operativo
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+
+            <!-- =================================================
+                 CONTENIDO PRINCIPAL
+            ================================================== -->
+
+            <main class="nexo-main">
+
+
+                <!-- TOPBAR -->
+
+                <header class="nexo-topbar">
+
+                    <div>
+
+                        <button id="btnMenuMobile"
+                                type="button"
+                                class="btn btn-light nexo-mobile-toggle">
+
+                            <i class="bi bi-list"></i>
+
+                        </button>
+
+
+                        <div class="nexo-page-context">
+
+                            <h5>
+                                @ViewData["Title"]
+                            </h5>
+
+                            <span>
+                                Panel de gestión NexoStock
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- USUARIO -->
+
+                    <div class="nexo-user-area">
+
+                        <div class="nexo-avatar">
+                            @inicial
+                        </div>
+
+
+                        <div class="nexo-user-info">
+
+                            <div class="nexo-user-name">
+                                @nombreUsuario
+                            </div>
+
+                            <div class="nexo-user-role">
+                                @rolActual
+                            </div>
+
+                        </div>
+
+
+                        <form asp-area="Identity"
+                              asp-page="/Account/Logout"
+                              asp-route-returnUrl="/"
+                              method="post">
+
+                            <button type="submit"
+                                    class="nexo-logout-button">
+
+                                <i class="bi bi-box-arrow-right"></i>
+
+                                <span class="d-none d-md-inline">
+                                    Salir
+                                </span>
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </header>
+
+
+                <!-- =================================================
+                     CONTENIDO DE CADA VISTA
+                ================================================== -->
+
+                <section class="nexo-content">
+
+                    <div class="nexo-content-container">
+
+                        @RenderBody()
+
+                    </div>
+
+                </section>
 
             </main>
+
         </div>
-    </div>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    }
+    else
+    {
 
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <!--
+            Cuando no está autenticado,
+            dejamos las páginas de Identity
+            sin el sidebar principal.
+        -->
 
-    <script src="~/js/site.js"
-            asp-append-version="true">
+        <main>
+
+            @RenderBody()
+
+        </main>
+
+    }
+
+
+    <!-- =========================================================
+         JAVASCRIPT
+    ========================================================== -->
+
+    <script src="~/lib/jquery/dist/jquery.min.js">
     </script>
 
-    @await RenderSectionAsync("Scripts", required: false)
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+
+    <script>
+
+            document.addEventListener(
+                "DOMContentLoaded",
+                function () {
+
+                    // ================================================
+                    // TOASTS
+                    // ================================================
+
+                    const toastElements =
+                        document.querySelectorAll(
+                            ".toast"
+                        );
+
+                    toastElements.forEach(
+                        function (elemento) {
+
+                            const toast =
+                                new bootstrap.Toast(
+                                    elemento
+                                );
+
+                            toast.show();
+
+                        }
+                    );
+
+
+                    // ================================================
+                    // MENÚ MÓVIL
+                    // ================================================
+
+                    const boton =
+                        document.getElementById(
+                            "btnMenuMobile"
+                        );
+
+                    const sidebar =
+                        document.getElementById(
+                            "nexoSidebar"
+                        );
+
+
+                    if (
+                        boton &&
+                        sidebar
+                    ) {
+
+                        boton.addEventListener(
+                            "click",
+                            function () {
+
+                                sidebar
+                                    .classList
+                                    .toggle(
+                                        "open"
+                                    );
+
+                            }
+                        );
+
+                    }
+
+
+                    // ================================================
+                    // MARCAR OPCIÓN ACTIVA
+                    // ================================================
+
+                    const rutaActual =
+                        window.location.pathname
+                            .toLowerCase();
+
+
+                    document
+                        .querySelectorAll(
+                            ".nexo-nav-link"
+                        )
+                        .forEach(
+                            function (enlace) {
+
+                                const href =
+                                    enlace
+                                        .getAttribute(
+                                            "href"
+                                        );
+
+
+                                if (
+                                    href &&
+                                    href !== "/" &&
+                                    rutaActual
+                                        .startsWith(
+                                            href
+                                                .toLowerCase()
+                                        )
+                                ) {
+
+                                    enlace
+                                        .classList
+                                        .add(
+                                            "active"
+                                        );
+
+                                }
+
+                            }
+                        );
+
+                }
+            );
+
+    </script>
+
+
+    @await RenderSectionAsync(
+        "Scripts",
+        required: false
+    )
+
+
 </body>
+
 </html>
