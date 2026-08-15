@@ -1,0 +1,313 @@
+﻿@model IEnumerable<NexoStock.Models.MensajeChat>
+
+@{
+    ViewData["Title"] = "Auditoría del Chat";
+
+    var totalMensajes = Model.Count();
+    var totalComunicados = Model.Count(m => m.EsGlobal);
+    var totalPrivados = Model.Count(m => !m.EsGlobal);
+}
+
+<div class="auditoria-page">
+
+    <!-- ============================================================
+         CABECERA
+    ============================================================ -->
+    <div class="auditoria-header">
+
+        <div>
+            <div class="auditoria-eyebrow">
+                <i class="bi bi-shield-check"></i>
+                CONTROL Y SUPERVISIÓN
+            </div>
+
+            <h1>Auditoría del Chat</h1>
+
+            <p>
+                Historial de comunicaciones internas registradas
+                en NexoStock.
+            </p>
+        </div>
+
+        <a asp-controller="Chat"
+               asp-action="Index"
+               class="auditoria-back-btn">
+
+            <i class="bi bi-arrow-left"></i>
+            Volver al Chat
+
+        </a>
+
+    </div>
+
+
+    <!-- ============================================================
+         RESUMEN
+    ============================================================ -->
+    <div class="auditoria-stats">
+
+        <div class="auditoria-stat-card">
+
+            <div class="auditoria-stat-icon total">
+                <i class="bi bi-chat-square-text"></i>
+            </div>
+
+            <div>
+                <span>Total de mensajes</span>
+                <strong>@totalMensajes</strong>
+            </div>
+
+        </div>
+
+
+        <div class="auditoria-stat-card">
+
+            <div class="auditoria-stat-icon privados">
+                <i class="bi bi-chat-dots"></i>
+            </div>
+
+            <div>
+                <span>Mensajes privados</span>
+                <strong>@totalPrivados</strong>
+            </div>
+
+        </div>
+
+
+        <div class="auditoria-stat-card">
+
+            <div class="auditoria-stat-icon comunicados">
+                <i class="bi bi-megaphone"></i>
+            </div>
+
+            <div>
+                <span>Comunicados</span>
+                <strong>@totalComunicados</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ============================================================
+         HISTORIAL
+    ============================================================ -->
+    <div class="auditoria-card">
+
+        <div class="auditoria-card-header">
+
+            <div class="auditoria-card-title">
+
+                <div class="auditoria-card-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <div>
+                    <h2>Historial de comunicaciones</h2>
+
+                    <p>
+                        Registro de mensajes enviados mediante
+                        el chat interno.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="auditoria-record-count">
+                <i class="bi bi-database"></i>
+                @totalMensajes registro@(totalMensajes == 1 ? "" : "s")
+            </div>
+
+        </div>
+
+
+        @if (Model.Any())
+        {
+            <div class="table-responsive auditoria-table-wrapper">
+
+                <table class="table auditoria-table">
+
+                    <thead>
+                        <tr>
+                            <th>FECHA</th>
+                            <th>REMITENTE</th>
+                            <th>ROL</th>
+                            <th>DESTINATARIO</th>
+                            <th>TIPO</th>
+                            <th>MENSAJE</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var mensaje in Model)
+                        {
+                            <tr>
+
+                                <!-- FECHA -->
+                                <td class="auditoria-fecha">
+
+                                    <div class="fecha-principal">
+                                        @mensaje.FechaEnvio.ToString("dd/MM/yyyy")
+                                    </div>
+
+                                    <div class="fecha-hora">
+                                        <i class="bi bi-clock"></i>
+                                        @mensaje.FechaEnvio.ToString("HH:mm")
+                                    </div>
+
+                                </td>
+
+
+                                <!-- REMITENTE -->
+                                <td>
+
+                                    <div class="auditoria-usuario">
+
+                                        <div class="auditoria-avatar">
+                                            @{
+                                                var inicial =
+                                                    !string.IsNullOrWhiteSpace(mensaje.Remitente)
+                                                    ? mensaje.Remitente.Substring(0, 1).ToUpper()
+                                                    : "?";
+                                            }
+
+                                            @inicial
+                                        </div>
+
+                                        <div class="auditoria-usuario-info">
+
+                                            <strong>
+                                                @mensaje.Remitente
+                                            </strong>
+
+                                            <span>
+                                                Remitente
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- ROL -->
+                                <td>
+
+                                    @{
+                                        var rolClase =
+                                            mensaje.RolRemitente == "Administrador"
+                                                ? "admin"
+                                                : mensaje.RolRemitente == "Vendedor"
+                                                    ? "vendedor"
+                                                    : "almacen";
+                                    }
+
+                                    <span class="auditoria-rol @rolClase">
+
+                                        <i class="bi bi-person-badge"></i>
+
+                                        @mensaje.RolRemitente
+
+                                    </span>
+
+                                </td>
+
+
+                                <!-- DESTINATARIO -->
+                                <td>
+
+                                    @if (mensaje.EsGlobal)
+                                    {
+                                        <div class="auditoria-destinatario global">
+
+                                            <i class="bi bi-people-fill"></i>
+
+                                            <span>Todos</span>
+
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="auditoria-destinatario">
+
+                                            <i class="bi bi-person"></i>
+
+                                            <span>
+                                                @mensaje.Destinatario
+                                            </span>
+
+                                        </div>
+                                    }
+
+                                </td>
+
+
+                                <!-- TIPO -->
+                                <td>
+
+                                    @if (mensaje.EsGlobal)
+                                    {
+                                        <span class="auditoria-tipo comunicado">
+
+                                            <i class="bi bi-megaphone-fill"></i>
+
+                                            Comunicado
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="auditoria-tipo privado">
+
+                                            <i class="bi bi-lock-fill"></i>
+
+                                            Privado
+
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <!-- MENSAJE -->
+                                <td class="auditoria-mensaje">
+
+                                    <div class="auditoria-mensaje-contenido">
+                                        @mensaje.Contenido
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+        else
+        {
+            <div class="auditoria-empty">
+
+                <div class="auditoria-empty-icon">
+                    <i class="bi bi-chat-square-dots"></i>
+                </div>
+
+                <h3>No existen comunicaciones</h3>
+
+                <p>
+                    Todavía no se han registrado mensajes
+                    en el chat interno.
+                </p>
+
+            </div>
+        }
+
+    </div>
+
+</div>
