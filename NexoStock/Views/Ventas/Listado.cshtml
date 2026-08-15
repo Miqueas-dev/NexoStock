@@ -1,0 +1,229 @@
+﻿@model IEnumerable<NexoStock.Models.Venta>
+
+@{
+    ViewData["Title"] = "Ventas";
+}
+
+<div class="productos-header">
+
+    <div>
+        <h1 class="productos-title">
+            Ventas
+        </h1>
+
+        <p class="productos-subtitle">
+            Consulta y administra las ventas registradas en NexoStock.
+        </p>
+    </div>
+
+    <div class="productos-header-icon">
+        <i class="bi bi-receipt-cutoff"></i>
+    </div>
+
+</div>
+
+
+<div class="content-card">
+
+    <div class="d-flex justify-content-between
+        align-items-center
+        flex-wrap
+        gap-3
+        mb-4">
+
+        <div>
+            <h5 class="mb-1 fw-bold">
+                Historial de ventas
+            </h5>
+
+            <span class="text-muted">
+                @Model.Count() venta(s) registrada(s)
+            </span>
+        </div>
+
+
+        @if (User.IsInRole("Administrador") ||
+                     User.IsInRole("Vendedor"))
+        {
+            <a asp-action="Registrar"
+                   class="btn btn-success px-4">
+
+                <i class="bi bi-cart-plus-fill me-1"></i>
+
+                Nueva venta
+
+            </a>
+        }
+
+    </div>
+
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+
+            <div class="mb-3">
+                <i class="bi bi-receipt fs-1 text-muted"></i>
+            </div>
+
+            <h5 class="fw-bold">
+                No existen ventas registradas
+            </h5>
+
+            <p class="text-muted mb-0">
+                Las ventas realizadas aparecerán en este listado.
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Vendedor</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var venta in Model)
+                    {
+                        <tr>
+
+                            <td>
+                                <span class="fw-bold">
+                                    #@venta.IdVenta
+                                </span>
+                            </td>
+
+
+                            <td>
+                                <div class="fw-semibold">
+                                    @venta.FechaVenta.ToString("dd/MM/yyyy")
+                                </div>
+
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>
+                                    @venta.FechaVenta.ToString("HH:mm")
+                                </small>
+                            </td>
+
+
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+
+                                    <div class="rounded-circle
+                                        bg-light
+                                        border
+                                        d-flex
+                                        align-items-center
+                                        justify-content-center"
+                                         style="width:36px;height:36px;">
+
+                                        <i class="bi bi-person-fill"></i>
+
+                                    </div>
+
+                                    <span class="fw-semibold">
+                                        @(venta.Cliente?.Nombres ?? "Sin cliente")
+                                    </span>
+
+                                </div>
+                            </td>
+
+
+                            <td>
+
+                                @if (venta.Usuario != null)
+                                {
+                                    <div class="fw-semibold">
+                                        @venta.Usuario.NombreCompleto
+                                    </div>
+
+                                    @if (!string.IsNullOrWhiteSpace(venta.Usuario.Email))
+                                    {
+                                        <small class="text-muted">
+                                            @venta.Usuario.Email
+                                        </small>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        No disponible
+                                    </span>
+                                }
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                <span class="fw-bold fs-6">
+                                    S/ @venta.Total.ToString("N2")
+                                </span>
+
+                            </td>
+
+
+                            <td class="text-center">
+
+                                @if (venta.Estado)
+                                {
+                                    <span class="estado-activo">
+
+                                        <i class="bi bi-check-circle-fill"></i>
+
+                                        Activa
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="estado-inactivo">
+
+                                        <i class="bi bi-x-circle-fill"></i>
+
+                                        Anulada
+
+                                    </span>
+                                }
+
+                            </td>
+
+
+                            <td class="text-center">
+
+                                <a asp-action="Detalle"
+                                       asp-route-id="@venta.IdVenta"
+                                       class="btn btn-outline-primary btn-sm">
+
+                                    <i class="bi bi-eye-fill me-1"></i>
+
+                                    Ver detalle
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>

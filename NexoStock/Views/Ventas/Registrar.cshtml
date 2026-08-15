@@ -1,0 +1,852 @@
+﻿@model NexoStock.Models.ViewModels.RegistrarVentaViewModel
+
+@{
+    ViewData["Title"] = "Registrar Venta";
+}
+
+<div class="productos-header">
+
+    <div>
+
+        <h1 class="productos-title">
+            Registrar Venta
+        </h1>
+
+        <p class="productos-subtitle">
+            Registra una nueva operación comercial en NexoStock.
+        </p>
+
+    </div>
+
+    <div class="productos-header-icon"
+         style="background: linear-gradient(135deg, #10b981, #14b8a6);">
+
+        <i class="bi bi-cart-plus-fill"></i>
+
+    </div>
+
+</div>
+
+
+<form asp-action="Registrar"
+      method="post"
+      id="formVenta">
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger mb-3">
+    </div>
+
+
+    <!-- CLIENTE -->
+    <div class="content-card p-4 mb-4">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+
+            <div class="productos-header-icon"
+                 style="width:46px;
+                height:46px;
+                font-size:18px;">
+
+                <i class="bi bi-person-fill"></i>
+
+            </div>
+
+            <div>
+
+                <h5 class="fw-bold mb-1">
+                    Cliente
+                </h5>
+
+                <span class="text-muted">
+                    Selecciona el cliente que realizará la compra.
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="row">
+
+            <div class="col-lg-8">
+
+                <label asp-for="IdCliente"
+                       class="form-label fw-semibold">
+
+                    Cliente
+
+                </label>
+
+                <select asp-for="IdCliente"
+                        class="form-select">
+
+                    <option value="">
+                        Seleccione un cliente
+                    </option>
+
+                    @foreach (var cliente in ViewBag.Clientes)
+                    {
+                        <option value="@cliente.IdCliente">
+                            @cliente.Nombres - @cliente.NumeroDocumento
+                        </option>
+                    }
+
+                </select>
+
+                <span asp-validation-for="IdCliente"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- AGREGAR PRODUCTO -->
+    <div class="content-card p-4 mb-4">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+
+            <div class="productos-header-icon"
+                 style="width:46px;
+                height:46px;
+                font-size:18px;
+                background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+
+                <i class="bi bi-box-seam-fill"></i>
+
+            </div>
+
+            <div>
+
+                <h5 class="fw-bold mb-1">
+                    Agregar productos
+                </h5>
+
+                <span class="text-muted">
+                    Selecciona los productos y cantidades de la venta.
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-lg-7">
+
+                <label class="form-label fw-semibold">
+                    Producto
+                </label>
+
+                <select id="productoSelect"
+                        class="form-select">
+
+                    <option value="">
+                        Seleccione un producto
+                    </option>
+
+                    @foreach (var producto in ViewBag.Productos)
+                    {
+                        <option value="@producto.IdProducto"
+                                data-nombre="@producto.Nombre"
+                                data-precio="@producto.Precio"
+                                data-stock="@producto.Stock">
+
+                            @producto.Nombre -
+                            S/ @producto.Precio -
+                            Stock: @producto.Stock
+
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+
+            <div class="col-lg-2">
+
+                <label class="form-label fw-semibold">
+                    Cantidad
+                </label>
+
+                <input id="cantidad"
+                       type="number"
+                       class="form-control"
+                       value="1"
+                       min="1" />
+
+            </div>
+
+
+            <div class="col-lg-3">
+
+                <button type="button"
+                        id="btnAgregarProducto"
+                        class="btn btn-primary w-100">
+
+                    <i class="bi bi-plus-circle-fill me-1"></i>
+
+                    Agregar producto
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DETALLE -->
+    <div class="content-card p-4">
+
+        <div class="d-flex
+            justify-content-between
+            align-items-center
+            flex-wrap
+            gap-3
+            mb-4">
+
+            <div>
+
+                <h5 class="fw-bold mb-1">
+                    Detalle de la venta
+                </h5>
+
+                <span class="text-muted">
+                    Productos incluidos en la operación.
+                </span>
+
+            </div>
+
+            <span class="badge bg-light text-dark border px-3 py-2">
+
+                <i class="bi bi-cart3 me-1"></i>
+
+                <span id="cantidadProductos">
+                    0
+                </span>
+
+                producto(s)
+
+            </span>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle"
+                   id="tablaDetalles">
+
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-end">Precio</th>
+                        <th class="text-center">Cantidad</th>
+                        <th class="text-end">Subtotal</th>
+                        <th class="text-center">Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div id="ventaVacia"
+             class="text-center py-4">
+
+            <i class="bi bi-cart-x fs-1 text-muted"></i>
+
+            <p class="text-muted mt-2 mb-0">
+                Todavía no has agregado productos.
+            </p>
+
+        </div>
+
+
+        <hr class="my-4" />
+
+
+        <div class="d-flex
+            justify-content-between
+            align-items-center
+            flex-wrap
+            gap-3">
+
+            <div>
+
+                <span class="text-muted d-block">
+                    Total de la venta
+                </span>
+
+                <span class="fs-3 fw-bold">
+                    S/ <span id="totalVenta">0.00</span>
+                </span>
+
+            </div>
+
+
+            <div class="d-flex gap-2">
+
+                <a asp-action="Listado"
+                       class="btn btn-outline-secondary px-4">
+
+                    <i class="bi bi-arrow-left me-1"></i>
+
+                    Cancelar
+
+                </a>
+
+
+                <button type="submit"
+                        class="btn btn-success px-4">
+
+                    <i class="bi bi-check-circle-fill me-1"></i>
+
+                    Registrar venta
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</form>
+
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                const productoSelect =
+                    document.getElementById(
+                        "productoSelect"
+                    );
+
+                const cantidadInput =
+                    document.getElementById(
+                        "cantidad"
+                    );
+
+                const tabla =
+                    document.querySelector(
+                        "#tablaDetalles tbody"
+                    );
+
+                const totalVenta =
+                    document.getElementById(
+                        "totalVenta"
+                    );
+
+                const cantidadProductos =
+                    document.getElementById(
+                        "cantidadProductos"
+                    );
+
+                const ventaVacia =
+                    document.getElementById(
+                        "ventaVacia"
+                    );
+
+                const botonAgregar =
+                    document.getElementById(
+                        "btnAgregarProducto"
+                    );
+                            const formularioVenta =
+            document.getElementById(
+                "formVenta"
+            );
+
+        const clienteSelect =
+            document.getElementById(
+                "IdCliente"
+            );
+
+
+                botonAgregar.addEventListener(
+                    "click",
+                    function () {
+
+                        const opcion =
+                            productoSelect.options[
+                                productoSelect.selectedIndex
+                            ];
+
+                                if (!opcion.value) {
+
+            mostrarToast(
+                "Seleccione un producto.",
+                "advertencia"
+            );
+
+            return;
+        }
+
+
+                        const idProducto =
+                            opcion.value;
+
+                        const nombre =
+                            opcion.dataset.nombre;
+
+                        const precio =
+                            parseFloat(
+                                opcion.dataset.precio
+                            );
+
+                        const stock =
+                            parseInt(
+                                opcion.dataset.stock
+                            );
+
+                        const cantidad =
+                            parseInt(
+                                cantidadInput.value
+                            );
+
+
+                                if (
+            isNaN(cantidad) ||
+            cantidad <= 0
+        ) {
+
+            mostrarToast(
+                "Ingrese una cantidad válida mayor a cero.",
+                "advertencia"
+            );
+
+            return;
+        }
+
+
+                                if (cantidad > stock) {
+
+            mostrarToast(
+                `La cantidad solicitada supera el stock disponible. Stock disponible: ${stock}.`,
+                "error"
+            );
+
+            return;
+        }
+
+
+                        /*
+                         * Evitar agregar dos veces
+                         * el mismo producto.
+                         */
+                        const productoExistente =
+                            tabla.querySelector(
+                                `tr[data-producto-id="${idProducto}"]`
+                            );
+
+                                if (productoExistente) {
+
+            mostrarToast(
+                "Este producto ya fue agregado a la venta.",
+                "advertencia"
+            );
+
+            return;
+        }
+
+
+                        const subtotal =
+                            precio * cantidad;
+
+
+                        const fila =
+                            document.createElement(
+                                "tr"
+                            );
+
+                        fila.dataset.productoId =
+                            idProducto;
+
+
+                        fila.innerHTML = `
+
+                            <td>
+
+                                <div class="fw-semibold">
+                                    ${nombre}
+                                </div>
+
+                                <small class="text-muted">
+                                    Stock disponible: ${stock}
+                                </small>
+
+                                <input type="hidden"
+                                       class="idProducto"
+                                       value="${idProducto}" />
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                S/ ${precio.toFixed(2)}
+
+                                <input type="hidden"
+                                       class="precioUnitario"
+                                       value="${precio}" />
+
+                            </td>
+
+
+                            <td class="text-center">
+
+                                <span class="badge
+                                             bg-light
+                                             text-dark
+                                             border
+                                             px-3
+                                             py-2">
+
+                                    ${cantidad}
+
+                                </span>
+
+                                <input type="hidden"
+                                       class="cantidadDetalle"
+                                       value="${cantidad}" />
+
+                            </td>
+
+
+                            <td class="subtotal
+                                       text-end
+                                       fw-bold">
+
+                                S/ ${subtotal.toFixed(2)}
+
+                            </td>
+
+
+                            <td class="text-center">
+
+                                <button type="button"
+                                        class="btn
+                                               btn-outline-danger
+                                               btn-sm
+                                               eliminar">
+
+                                    <i class="bi bi-trash-fill"></i>
+
+                                </button>
+
+                            </td>
+                        `;
+
+
+                        tabla.appendChild(
+                            fila
+                        );
+
+
+                        actualizarIndices();
+
+                        calcularTotal();
+
+                        actualizarEstadoTabla();
+
+
+                        cantidadInput.value =
+                            1;
+
+                        productoSelect.value =
+                            "";
+
+                    }
+                );
+
+
+                tabla.addEventListener(
+                    "click",
+                    function (event) {
+
+                        const boton =
+                            event.target.closest(
+                                ".eliminar"
+                            );
+
+                        if (!boton) {
+                            return;
+                        }
+
+
+                        const fila =
+                            boton.closest("tr");
+
+                        fila.remove();
+
+
+                        actualizarIndices();
+
+                        calcularTotal();
+
+                        actualizarEstadoTabla();
+
+                    }
+                );
+
+
+                function actualizarIndices() {
+
+                    const filas =
+                        document.querySelectorAll(
+                            "#tablaDetalles tbody tr"
+                        );
+
+
+                    filas.forEach(
+                        function (fila, index) {
+
+                            const idProducto =
+                                fila.querySelector(
+                                    ".idProducto"
+                                );
+
+                            const precioUnitario =
+                                fila.querySelector(
+                                    ".precioUnitario"
+                                );
+
+                            const cantidadDetalle =
+                                fila.querySelector(
+                                    ".cantidadDetalle"
+                                );
+
+
+                            idProducto.name =
+                                `Detalles[${index}].IdProducto`;
+
+                            precioUnitario.name =
+                                `Detalles[${index}].PrecioUnitario`;
+
+                            cantidadDetalle.name =
+                                `Detalles[${index}].Cantidad`;
+
+                        }
+                    );
+
+                }
+
+
+                function calcularTotal() {
+
+                    let total = 0;
+
+
+                    document.querySelectorAll(
+                        "#tablaDetalles .subtotal"
+                    )
+                    .forEach(
+                        function (celda) {
+
+                            const valor =
+                                celda.textContent
+                                    .replace("S/", "")
+                                    .trim();
+
+
+                            total +=
+                                parseFloat(valor);
+
+                        }
+                    );
+
+
+                    totalVenta.textContent =
+                        total.toFixed(2);
+
+                }
+
+
+                        function actualizarEstadoTabla() {
+
+            const filas =
+                tabla.querySelectorAll(
+                    "tr"
+                );
+
+            cantidadProductos.textContent =
+                filas.length;
+
+            if (filas.length === 0) {
+
+                ventaVacia.style.display =
+                    "block";
+
+            }
+            else {
+
+                ventaVacia.style.display =
+                    "none";
+
+            }
+        }
+
+
+        // ========================================
+        // VALIDAR ANTES DE REGISTRAR LA VENTA
+        // ========================================
+
+        formularioVenta.addEventListener(
+            "submit",
+            function (event) {
+
+                const filas =
+                    tabla.querySelectorAll(
+                        "tr"
+                    );
+
+                // Validar cliente
+                if (!clienteSelect.value) {
+
+                    event.preventDefault();
+
+                    mostrarToast(
+                        "Seleccione un cliente antes de registrar la venta.",
+                        "advertencia"
+                    );
+
+                    return;
+                }
+
+                // Validar productos
+                if (filas.length === 0) {
+
+                    event.preventDefault();
+
+                    mostrarToast(
+                        "Debe agregar al menos un producto a la venta.",
+                        "advertencia"
+                    );
+
+                    return;
+                }
+            }
+        );
+
+        
+
+        actualizarEstadoTabla();
+
+        }
+        );
+
+                function mostrarToast(mensaje, tipo = "error") {
+
+            const contenedor =
+                document.querySelector(".nexo-toast-container");
+
+            if (!contenedor) {
+                return;
+            }
+
+            let claseHeader = "bg-danger text-white";
+            let titulo = "Ocurrió un error";
+            let icono = "bi-exclamation-triangle-fill";
+
+            if (tipo === "advertencia") {
+                claseHeader = "bg-warning text-dark";
+                titulo = "Advertencia";
+                icono = "bi-exclamation-circle-fill";
+            }
+
+            if (tipo === "info") {
+                claseHeader = "bg-info text-dark";
+                titulo = "Información";
+                icono = "bi-info-circle-fill";
+            }
+
+            const elemento =
+                document.createElement("div");
+
+            elemento.className =
+                "toast nexo-toast border-0";
+
+            elemento.setAttribute(
+                "role",
+                "alert"
+            );
+
+            elemento.setAttribute(
+                "aria-live",
+                "assertive"
+            );
+
+            elemento.setAttribute(
+                "aria-atomic",
+                "true"
+            );
+
+            elemento.innerHTML = `
+                <div class="toast-header ${claseHeader}">
+
+                    <i class="bi ${icono} me-2"></i>
+
+                    <strong class="me-auto">
+                        ${titulo}
+                    </strong>
+
+                    <button type="button"
+                            class="btn-close ${tipo === "error"
+                                ? "btn-close-white"
+                                : ""}"
+                            data-bs-dismiss="toast"
+                            aria-label="Cerrar">
+                    </button>
+
+                </div>
+
+                <div class="toast-body">
+                    ${mensaje}
+                </div>
+            `;
+
+            contenedor.appendChild(
+                elemento
+            );
+
+            const toast =
+                new bootstrap.Toast(
+                    elemento,
+                    {
+                        delay: 4500,
+                        autohide: true
+                    }
+                );
+
+            toast.show();
+
+            elemento.addEventListener(
+                "hidden.bs.toast",
+                function () {
+                    elemento.remove();
+                }
+            );
+        }
+
+    </script>
+}
