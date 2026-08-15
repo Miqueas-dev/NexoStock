@@ -15,7 +15,7 @@ namespace NexoStock.Data
             var administradorUsuarios = alcance.ServiceProvider
                 .GetRequiredService<UserManager<ApplicationUser>>();
 
-            string[] roles = { "Administrador", "Vendedor" };
+            string[] roles = { "Administrador", "Vendedor", "Almacen" };
 
             foreach (var rol in roles)
             {
@@ -30,7 +30,13 @@ namespace NexoStock.Data
             const string claveAdministrador = "Admin123";
 
             var administrador = await administradorUsuarios
-                .FindByEmailAsync(correoAdministrador);
+     .FindByNameAsync(correoAdministrador);
+
+            if (administrador == null)
+            {
+                administrador = await administradorUsuarios
+                    .FindByEmailAsync(correoAdministrador);
+            }
 
             if (administrador == null)
             {
@@ -67,7 +73,13 @@ namespace NexoStock.Data
             const string claveVendedor = "Vendedor123";
 
             var vendedor = await administradorUsuarios
-                .FindByEmailAsync(correoVendedor);
+     .FindByNameAsync(correoVendedor);
+
+            if (vendedor == null)
+            {
+                vendedor = await administradorUsuarios
+                    .FindByEmailAsync(correoVendedor);
+            }
 
             if (vendedor == null)
             {
@@ -97,6 +109,49 @@ namespace NexoStock.Data
                 await administradorUsuarios.AddToRoleAsync(
                     vendedor,
                     "Vendedor");
+            }
+
+            const string correoAlmacen = "almacen@nexostock.com";
+            const string claveAlmacen = "Almacen123";
+
+            var almacen = await administradorUsuarios
+                .FindByNameAsync(correoAlmacen);
+
+            if (almacen == null)
+            {
+                almacen = await administradorUsuarios
+                    .FindByEmailAsync(correoAlmacen);
+            }
+
+            if (almacen == null)
+            {
+                almacen = new ApplicationUser
+                {
+                    NombreCompleto = "Encargado de Almacen",
+                    UserName = correoAlmacen,
+                    Email = correoAlmacen,
+                    EmailConfirmed = true
+                };
+
+                var resultadoAlmacen = await administradorUsuarios
+                    .CreateAsync(almacen, claveAlmacen);
+
+                if (!resultadoAlmacen.Succeeded)
+                {
+                    var errores = string.Join(
+                        "; ",
+                        resultadoAlmacen.Errors.Select(error => error.Description));
+
+                    throw new InvalidOperationException(errores);
+                }
+            }
+
+            if (!await administradorUsuarios
+                .IsInRoleAsync(almacen, "Almacen"))
+            {
+                await administradorUsuarios.AddToRoleAsync(
+                    almacen,
+                    "Almacen");
             }
         }
     }
