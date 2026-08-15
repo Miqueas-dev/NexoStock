@@ -1,68 +1,267 @@
 ﻿@model NexoStock.Models.Cliente
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Editar Cliente";
 }
 
-<h1>Edit</h1>
+<div class="productos-header">
 
-<h4>Cliente</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="IdCliente" />
-            <div class="form-group">
-    <label asp-for="TipoDocumento" class="control-label"></label>
-    <select asp-for="TipoDocumento" class="form-select">
-        <option value="">Seleccione un tipo</option>
-        <option value="DNI">DNI</option>
-        <option value="RUC">RUC</option>
-    </select>
-    <span asp-validation-for="TipoDocumento" class="text-danger"></span>
-</div>
-            <div class="form-group">
-                <label asp-for="NumeroDocumento" class="control-label"></label>
-                <input asp-for="NumeroDocumento" class="form-control" />
-                <span asp-validation-for="NumeroDocumento" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Nombres" class="control-label"></label>
-                <input asp-for="Nombres" class="form-control" />
-                <span asp-validation-for="Nombres" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Correo" class="control-label"></label>
-                <input asp-for="Correo" class="form-control" />
-                <span asp-validation-for="Correo" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Telefono" class="control-label"></label>
-                <input asp-for="Telefono" class="form-control" />
-                <span asp-validation-for="Telefono" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Direccion" class="control-label"></label>
-                <input asp-for="Direccion" class="form-control" />
-                <span asp-validation-for="Direccion" class="text-danger"></span>
-            </div>
-            <div class="form-group form-check">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="Activo" /> @Html.DisplayNameFor(model => model.Activo)
-                </label>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+    <div>
+
+        <h1 class="productos-title">
+            Editar Cliente
+        </h1>
+
+        <p class="productos-subtitle">
+            Actualiza la información del cliente seleccionado.
+        </p>
+
     </div>
+
+    <div class="productos-header-icon">
+        <i class="bi bi-person-gear"></i>
+    </div>
+
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
 
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+<div class="content-card p-4">
+
+    <form asp-action="Edit"
+          method="post">
+
+        <input type="hidden"
+               asp-for="IdCliente" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger">
+        </div>
+
+
+        <div class="row g-4">
+
+            <!-- TIPO DE DOCUMENTO -->
+            <div class="col-md-4">
+
+                <label asp-for="TipoDocumento"
+                       class="form-label fw-semibold">
+                </label>
+
+                <select asp-for="TipoDocumento"
+                        class="form-select">
+
+                    <option value="">
+                        Seleccione un tipo
+                    </option>
+
+                    <option value="DNI">
+                        DNI
+                    </option>
+
+                    <option value="RUC">
+                        RUC
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="TipoDocumento"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- NÚMERO DE DOCUMENTO -->
+            <div class="col-md-4">
+
+                <label asp-for="NumeroDocumento"
+                       class="form-label fw-semibold">
+                </label>
+
+                <input asp-for="NumeroDocumento"
+                       class="form-control"
+                       inputmode="numeric"
+                       placeholder="Ingrese DNI o RUC" />
+
+                <span asp-validation-for="NumeroDocumento"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- ESTADO -->
+            <div class="col-md-4">
+
+                <label class="form-label fw-semibold d-block">
+                    Estado
+                </label>
+
+                <div class="form-check form-switch mt-2">
+
+                    <input asp-for="Activo"
+                           class="form-check-input"
+                           role="switch" />
+
+                    <label asp-for="Activo"
+                           class="form-check-label">
+                        Cliente activo
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <!-- NOMBRES -->
+            <div class="col-12">
+
+                <label asp-for="Nombres"
+                       class="form-label fw-semibold">
+                </label>
+
+                <input asp-for="Nombres"
+                       class="form-control"
+                       placeholder="Ingrese nombres o razón social" />
+
+                <span asp-validation-for="Nombres"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- CORREO -->
+            <div class="col-md-6">
+
+                <label asp-for="Correo"
+                       class="form-label fw-semibold">
+                </label>
+
+                <div class="input-group">
+
+                    <span class="input-group-text">
+                        <i class="bi bi-envelope"></i>
+                    </span>
+
+                    <input asp-for="Correo"
+                           class="form-control"
+                           type="email"
+                           placeholder="cliente@correo.com" />
+
+                </div>
+
+                <span asp-validation-for="Correo"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- TELÉFONO -->
+            <div class="col-md-6">
+
+                <label asp-for="Telefono"
+                       class="form-label fw-semibold">
+                </label>
+
+                <div class="input-group">
+
+                    <span class="input-group-text">
+                        <i class="bi bi-telephone"></i>
+                    </span>
+
+                    <input asp-for="Telefono"
+                           class="form-control"
+                           placeholder="Ej. 987654321" />
+
+                </div>
+
+                <span asp-validation-for="Telefono"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- DIRECCIÓN -->
+            <div class="col-12">
+
+                <label asp-for="Direccion"
+                       class="form-label fw-semibold">
+                </label>
+
+                <textarea asp-for="Direccion"
+                          class="form-control"
+                          rows="3"
+                              placeholder="Ingrese la dirección del cliente">
+                </textarea>
+
+                    <span asp-validation-for="Direccion"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <hr class="my-4" />
+
+
+            <div class="d-flex justify-content-between gap-2 flex-wrap">
+
+                <div>
+
+                    <a asp-action="Details"
+                           asp-route-id="@Model.IdCliente"
+                           class="btn btn-outline-info px-4">
+
+                        <i class="bi bi-eye me-1"></i>
+
+                        Ver Detalles
+
+                    </a>
+
+                </div>
+
+
+                <div class="d-flex gap-2 flex-wrap">
+
+                    <a asp-action="Index"
+                           class="btn btn-outline-secondary px-4">
+
+                        <i class="bi bi-arrow-left me-1"></i>
+
+                        Cancelar
+
+                    </a>
+
+
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+
+                        <i class="bi bi-save-fill me-1"></i>
+
+                        Guardar Cambios
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    @section Scripts {
+
+        @{
+            await Html.RenderPartialAsync(
+                "_ValidationScriptsPartial"
+            );
+        }
+
+    }

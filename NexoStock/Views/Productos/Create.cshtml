@@ -1,57 +1,215 @@
 ﻿@model NexoStock.Models.Producto
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Nuevo Producto";
 }
 
-<h1>Create</h1>
+<div class="productos-header">
 
-<h4>Producto</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Nombre" class="control-label"></label>
-                <input asp-for="Nombre" class="form-control" />
-                <span asp-validation-for="Nombre" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Descripcion" class="control-label"></label>
-                <input asp-for="Descripcion" class="form-control" />
-                <span asp-validation-for="Descripcion" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Precio" class="control-label"></label>
-                <input asp-for="Precio" class="form-control" />
-                <span asp-validation-for="Precio" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Stock" class="control-label"></label>
-                <input asp-for="Stock" class="form-control" />
-                <span asp-validation-for="Stock" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="IdCategoria" class="control-label"></label>
-                <select asp-for="IdCategoria" class ="form-control" asp-items="ViewBag.IdCategoria"></select>
-            </div>
-            <div class="form-group form-check">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="Activo" /> @Html.DisplayNameFor(model => model.Activo)
-                </label>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+    <div>
+
+        <h1 class="productos-title">
+            Nuevo Producto
+        </h1>
+
+        <p class="productos-subtitle">
+            Registra un nuevo producto en el inventario de NexoStock.
+        </p>
+
     </div>
+
+    <div class="productos-header-icon">
+        <i class="bi bi-box-seam-fill"></i>
+    </div>
+
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
 
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+<div class="content-card p-4">
+
+    <form asp-action="Create"
+          method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger">
+        </div>
+
+
+        <div class="row g-4">
+
+            <!-- NOMBRE -->
+            <div class="col-md-6">
+
+                <label asp-for="Nombre"
+                       class="form-label fw-semibold">
+                </label>
+
+                <input asp-for="Nombre"
+                       class="form-control"
+                       placeholder="Ej. Laptop Lenovo" />
+
+                <span asp-validation-for="Nombre"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- CATEGORÍA -->
+            <div class="col-md-6">
+
+                <label asp-for="IdCategoria"
+                       class="form-label fw-semibold">
+                </label>
+
+                <select asp-for="IdCategoria"
+                        class="form-select"
+                        asp-items="ViewBag.IdCategoria">
+
+                    <option value="">
+                        Seleccione una categoría
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="IdCategoria"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- DESCRIPCIÓN -->
+            <div class="col-12">
+
+                <label asp-for="Descripcion"
+                       class="form-label fw-semibold">
+                </label>
+
+                <textarea asp-for="Descripcion"
+                          class="form-control"
+                          rows="4"
+                              placeholder="Ingrese una descripción del producto">
+                </textarea>
+
+                    <span asp-validation-for="Descripcion"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- PRECIO -->
+                <div class="col-md-4">
+
+                    <label asp-for="Precio"
+                           class="form-label fw-semibold">
+                    </label>
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">
+                            S/
+                        </span>
+
+                        <input asp-for="Precio"
+                               class="form-control"
+                               type="number"
+                               min="0.01"
+                               step="0.01"
+                               placeholder="0.00" />
+
+                    </div>
+
+                    <span asp-validation-for="Precio"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- STOCK -->
+                <div class="col-md-4">
+
+                    <label asp-for="Stock"
+                           class="form-label fw-semibold">
+                    </label>
+
+                    <input asp-for="Stock"
+                           class="form-control"
+                           type="number"
+                           min="0"
+                           placeholder="0" />
+
+                    <span asp-validation-for="Stock"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- ACTIVO -->
+                <div class="col-md-4">
+
+                    <label class="form-label fw-semibold d-block">
+                        Estado
+                    </label>
+
+                    <div class="form-check form-switch mt-2">
+
+                        <input asp-for="Activo"
+                               class="form-check-input"
+                               role="switch" />
+
+                        <label asp-for="Activo"
+                               class="form-check-label">
+                            Producto activo
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <hr class="my-4" />
+
+
+            <div class="d-flex justify-content-end gap-2 flex-wrap">
+
+                <a asp-action="Index"
+                       class="btn btn-outline-secondary px-4">
+
+                    <i class="bi bi-arrow-left me-1"></i>
+
+                    Cancelar
+
+                </a>
+
+
+                <button type="submit"
+                        class="btn btn-success px-4">
+
+                    <i class="bi bi-check-circle-fill me-1"></i>
+
+                    Guardar Producto
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    @section Scripts {
+
+        @{
+            await Html.RenderPartialAsync(
+                "_ValidationScriptsPartial"
+            );
+        }
+
+    }

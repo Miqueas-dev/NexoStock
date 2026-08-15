@@ -1,73 +1,227 @@
 ﻿@model IEnumerable<NexoStock.Models.Categoria>
 
-@if (TempData["Mensaje"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @TempData["Mensaje"]
-
-        <button type="button"
-                class="btn-close"
-                data-bs-dismiss="alert"
-                aria-label="Cerrar">
-        </button>
-    </div>
-}
-
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @TempData["Error"]
-
-        <button type="button"
-                class="btn-close"
-                data-bs-dismiss="alert"
-                aria-label="Cerrar">
-        </button>
-    </div>
-}
-
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Categorías";
+
+    bool esAdministrador =
+        User.IsInRole("Administrador");
+
+    bool esAlmacen =
+        User.IsInRole("Almacen");
 }
 
-<h1>Index</h1>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Nombre)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Descripcion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Activo)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Nombre)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Descripcion)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Activo)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.IdCategoria">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.IdCategoria">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.IdCategoria">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+<div class="productos-header">
+
+    <div>
+
+        <h1 class="productos-title">
+            Categorías
+        </h1>
+
+        <p class="productos-subtitle">
+            Organiza y administra las categorías del inventario.
+        </p>
+
+    </div>
+
+    <div class="productos-header-icon">
+        <i class="bi bi-tags-fill"></i>
+    </div>
+
+</div>
+
+
+<div class="productos-table-card">
+
+    <div class="productos-table-header">
+
+        <h5>
+            <i class="bi bi-tags-fill me-2"></i>
+
+            Listado de categorías
+        </h5>
+
+        @if (esAdministrador)
+        {
+            <a asp-action="Create"
+                   class="btn btn-success">
+
+                <i class="bi bi-plus-lg me-1"></i>
+
+                Nueva categoría
+
+            </a>
+        }
+
+    </div>
+
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+
+            <table class="table productos-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Código
+                        </th>
+
+                        <th>
+                            Nombre
+                        </th>
+
+                        <th>
+                            Descripción
+                        </th>
+
+                        <th>
+                            Estado
+                        </th>
+
+                        <th>
+                            Acciones
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>
+                                #@item.IdCategoria
+                            </td>
+
+
+                            <td>
+
+                                <span class="producto-nombre">
+                                    @item.Nombre
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                @if (string.IsNullOrWhiteSpace(item.Descripcion))
+                                {
+                                    <span class="text-muted">
+                                        Sin descripción
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="producto-descripcion">
+                                        @item.Descripcion
+                                    </span>
+                                }
+
+                            </td>
+
+
+                            <td>
+
+                                @if (item.Activo)
+                                {
+                                    <span class="estado-activo">
+
+                                        <i class="bi bi-check-circle-fill"></i>
+
+                                        Activa
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="estado-inactivo">
+
+                                        <i class="bi bi-dash-circle-fill"></i>
+
+                                        Inactiva
+
+                                    </span>
+                                }
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="acciones-producto">
+
+                                    <a asp-action="Details"
+                                           asp-route-id="@item.IdCategoria"
+                                           class="accion-btn accion-detalle"
+                                           title="Ver detalles">
+
+                                        <i class="bi bi-eye-fill"></i>
+
+                                    </a>
+
+
+                                    @if (esAdministrador)
+                                    {
+                                        <a asp-action="Edit"
+                                               asp-route-id="@item.IdCategoria"
+                                               class="accion-btn accion-editar"
+                                               title="Editar categoría">
+
+                                            <i class="bi bi-pencil-fill"></i>
+
+                                        </a>
+
+
+                                        <a asp-action="Delete"
+                                               asp-route-id="@item.IdCategoria"
+                                               class="accion-btn accion-eliminar"
+                                               title="Eliminar categoría">
+
+                                            <i class="bi bi-trash3-fill"></i>
+
+                                        </a>
+                                    }
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+    else
+    {
+        <div class="productos-empty">
+
+            <div class="productos-empty-icon">
+                <i class="bi bi-tags"></i>
+            </div>
+
+            <h5>
+                No existen categorías registradas
+            </h5>
+
+            <p>
+                Registra una categoría para comenzar a organizar el inventario.
+            </p>
+
+        </div>
+    }
+
+</div>

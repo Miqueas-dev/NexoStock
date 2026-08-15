@@ -1,63 +1,272 @@
 ﻿@model NexoStock.Models.Cliente
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Eliminar Cliente";
 }
 
-<h1>Delete</h1>
+<div class="productos-header">
 
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>Cliente</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TipoDocumento)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TipoDocumento)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NumeroDocumento)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NumeroDocumento)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Nombres)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Nombres)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Correo)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Correo)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Telefono)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Telefono)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Direccion)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Direccion)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Activo)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Activo)
-        </dd>
-    </dl>
-    
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="IdCliente" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
+    <div>
+
+        <h1 class="productos-title">
+            Eliminar Cliente
+        </h1>
+
+        <p class="productos-subtitle">
+            Confirma la eliminación del cliente seleccionado.
+        </p>
+
+    </div>
+
+    <div class="productos-header-icon"
+         style="background: linear-gradient(135deg, #ef5350, #f97316);">
+
+        <i class="bi bi-person-x-fill"></i>
+
+    </div>
+
+</div>
+
+
+<div class="content-card p-4">
+
+    <!-- ADVERTENCIA -->
+    <div class="alert alert-danger d-flex align-items-start gap-3">
+
+        <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+
+        <div>
+
+            <strong>
+                Esta acción eliminará el cliente.
+            </strong>
+
+            <div class="mt-1">
+                Verifica la información antes de continuar.
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="row g-4 mt-1">
+
+        <!-- CÓDIGO -->
+        <div class="col-md-4">
+
+            <label class="form-label fw-semibold text-muted">
+                Código
+            </label>
+
+            <div class="fs-5 fw-bold">
+                #@Model.IdCliente
+            </div>
+
+        </div>
+
+
+        <!-- TIPO DOCUMENTO -->
+        <div class="col-md-4">
+
+            <label class="form-label fw-semibold text-muted">
+                Tipo de documento
+            </label>
+
+            <div>
+
+                <span class="badge bg-light text-dark border px-3 py-2">
+
+                    <i class="bi bi-card-text me-1"></i>
+
+                    @Model.TipoDocumento
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- DOCUMENTO -->
+        <div class="col-md-4">
+
+            <label class="form-label fw-semibold text-muted">
+                Número de documento
+            </label>
+
+            <div class="fs-5 fw-bold">
+                @Model.NumeroDocumento
+            </div>
+
+        </div>
+
+
+        <!-- CLIENTE -->
+        <div class="col-md-8">
+
+            <label class="form-label fw-semibold text-muted">
+                Cliente
+            </label>
+
+            <div class="fs-5 fw-bold">
+                @Model.Nombres
+            </div>
+
+        </div>
+
+
+        <!-- ESTADO -->
+        <div class="col-md-4">
+
+            <label class="form-label fw-semibold text-muted">
+                Estado
+            </label>
+
+            <div>
+
+                @if (Model.Activo)
+                {
+                    <span class="estado-activo">
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                        Activo
+
+                    </span>
+                }
+                else
+                {
+                    <span class="estado-inactivo">
+
+                        <i class="bi bi-dash-circle-fill"></i>
+
+                        Inactivo
+
+                    </span>
+                }
+
+            </div>
+
+        </div>
+
+
+        <!-- CORREO -->
+        <div class="col-md-6">
+
+            <label class="form-label fw-semibold text-muted">
+                Correo electrónico
+            </label>
+
+            <div>
+
+                @if (string.IsNullOrWhiteSpace(Model.Correo))
+                {
+                    <span class="text-muted">
+                        Sin correo registrado
+                    </span>
+                }
+                else
+                {
+                    <i class="bi bi-envelope-fill me-2 text-muted"></i>
+
+                    @Model.Correo
+                }
+
+            </div>
+
+        </div>
+
+
+        <!-- TELÉFONO -->
+        <div class="col-md-6">
+
+            <label class="form-label fw-semibold text-muted">
+                Teléfono
+            </label>
+
+            <div>
+
+                @if (string.IsNullOrWhiteSpace(Model.Telefono))
+                {
+                    <span class="text-muted">
+                        Sin teléfono registrado
+                    </span>
+                }
+                else
+                {
+                    <i class="bi bi-telephone-fill me-2 text-muted"></i>
+
+                    @Model.Telefono
+                }
+
+            </div>
+
+        </div>
+
+
+        <!-- DIRECCIÓN -->
+        <div class="col-12">
+
+            <label class="form-label fw-semibold text-muted">
+                Dirección
+            </label>
+
+            <div class="border rounded-3 p-3 bg-light">
+
+                @if (string.IsNullOrWhiteSpace(Model.Direccion))
+                {
+                    <span class="text-muted">
+                        Sin dirección registrada.
+                    </span>
+                }
+                else
+                {
+                    <i class="bi bi-geo-alt-fill me-2 text-muted"></i>
+
+                    @Model.Direccion
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <hr class="my-4" />
+
+
+    <form asp-action="Delete"
+          method="post">
+
+        <input type="hidden"
+               asp-for="IdCliente" />
+
+
+        <div class="d-flex justify-content-end gap-2 flex-wrap">
+
+            <a asp-action="Index"
+                   class="btn btn-outline-secondary px-4">
+
+                <i class="bi bi-arrow-left me-1"></i>
+
+                Cancelar
+
+            </a>
+
+
+            <button type="submit"
+                    class="btn btn-danger px-4">
+
+                <i class="bi bi-person-x-fill me-1"></i>
+
+                Sí, eliminar cliente
+
+            </button>
+
+        </div>
+
     </form>
+
 </div>

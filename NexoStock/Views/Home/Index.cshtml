@@ -1,5 +1,7 @@
-﻿@{
-    ViewData["Title"] = "Inicio";
+﻿@model NexoStock.Models.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
 
     bool esAdministrador =
         User.IsInRole("Administrador");
@@ -7,236 +9,850 @@
     bool esVendedor =
         User.IsInRole("Vendedor");
 
-    bool tieneRolValido =
-        esAdministrador || esVendedor;
+    bool esAlmacen =
+        User.IsInRole("Almacen");
 }
 
-@if (tieneRolValido)
-{
-    <section class="hero-panel">
+<div class="dashboard-welcome">
 
+    @if (esAdministrador)
+    {
         <span class="hero-kicker">
-            RESUMEN OPERATIVO
+            PANEL ADMINISTRATIVO
         </span>
 
-        <h1>Bienvenido a NexoStock</h1>
+        <h1>
+            Resumen general de NexoStock
+        </h1>
 
         <p>
-            Gestiona los productos importados, el inventario,
-            los clientes y las operaciones de la tienda desde
-            un solo lugar.
+            Supervisa ventas, clientes, inventario
+            y actividad interna desde un solo lugar.
         </p>
 
         <div class="hero-role">
-
-            Sesión iniciada como
-
-            <strong>
-                @(esAdministrador
-                    ? "Administrador"
-                    : "Vendedor")
-            </strong>
-
+            <i class="bi bi-shield-check"></i>
+            Administrador
         </div>
+    }
+    else if (esVendedor)
+    {
+        <span class="hero-kicker">
+            PANEL COMERCIAL
+        </span>
 
-    </section>
+        <h1>
+            Resumen de ventas
+        </h1>
 
-    <section class="module-section">
+        <p>
+            Consulta tu actividad comercial,
+            ventas recientes y clientes atendidos.
+        </p>
+
+        <div class="hero-role">
+            <i class="bi bi-person-badge"></i>
+            Vendedor
+        </div>
+    }
+    else if (esAlmacen)
+    {
+        <span class="hero-kicker">
+            PANEL DE INVENTARIO
+        </span>
+
+        <h1>
+            Estado del almacén
+        </h1>
+
+        <p>
+            Supervisa productos, stock disponible
+            y alertas del inventario.
+        </p>
+
+        <div class="hero-role">
+            <i class="bi bi-box-seam"></i>
+            Almacén
+        </div>
+    }
+
+</div>
+
+
+@if (esAdministrador)
+{
+    <div class="module-section">
 
         <div class="section-heading">
 
             <div>
-
                 <span class="section-kicker">
-                    MÓDULOS
+                    INDICADORES
                 </span>
 
-                <h2>Herramientas de gestión</h2>
-
+                <h2>
+                    Estado general
+                </h2>
             </div>
 
             <p>
-                Selecciona una opción para comenzar.
+                Resumen operativo del sistema.
             </p>
 
         </div>
 
+
         <div class="module-grid">
 
-            @if (esAdministrador)
-            {
-                <article class="module-card">
+            <div class="module-card">
 
-                    <div class="module-icon
-                        module-icon-purple">
+                <div class="module-icon module-icon-blue">
+                    <i class="bi bi-receipt"></i>
+                </div>
 
-                        <svg viewBox="0 0 24 24"
-                             width="25"
-                             height="25"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="2"
-                             stroke-linecap="round"
-                             stroke-linejoin="round"
-                             aria-hidden="true">
+                <span class="module-tag">
+                    VENTAS
+                </span>
 
-                            <path d="m12 2 9 5-9 5-9-5 9-5" />
+                <h3>
+                    Ventas del día
+                </h3>
 
-                            <path d="m3 12 9 5 9-5" />
+                <p>
+                    Consulta la actividad comercial
+                    registrada durante la jornada.
+                </p>
 
-                            <path d="m3 17 9 5 9-5" />
+                <div class="fs-3 fw-bold">
+                    @Model.VentasHoy
+                </div>
 
-                        </svg>
+            </div>
 
+
+            <div class="module-card">
+
+                <div class="module-icon module-icon-purple">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+
+                <span class="module-tag">
+                    INGRESOS
+                </span>
+
+                <h3>
+                    Total vendido
+                </h3>
+
+                <p>
+                    Importe acumulado de las ventas
+                    realizadas durante el día.
+                </p>
+
+                <div class="fs-3 fw-bold">
+                    S/ @Model.TotalVendidoHoy.ToString("N2")
+                </div>
+
+            </div>
+
+
+            <div class="module-card">
+
+                <div class="module-icon module-icon-cyan">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <span class="module-tag">
+                    CLIENTES
+                </span>
+
+                <h3>
+                    Clientes activos
+                </h3>
+
+                <p>
+                    Total de clientes habilitados
+                    para realizar operaciones.
+                </p>
+
+                <div class="fs-3 fw-bold">
+                    @Model.ClientesActivos
+                </div>
+
+            </div>
+
+
+            <div class="module-card">
+
+                <div class="module-icon"
+                     style="background: linear-gradient(135deg, #f59e0b, #f97316);">
+
+                    <i class="bi bi-exclamation-triangle"></i>
+
+                </div>
+
+                <span class="module-tag">
+                    INVENTARIO
+                </span>
+
+                <h3>
+                    Stock bajo
+                </h3>
+
+                <p>
+                    Productos que requieren
+                    atención por bajo inventario.
+                </p>
+
+                <div class="fs-3 fw-bold">
+                    @Model.ProductosStockBajo
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="row g-4 mt-2">
+
+        <div class="col-lg-7">
+
+            <div class="content-card p-4">
+
+                <div class="d-flex justify-content-between
+                    align-items-center
+                    mb-3">
+
+                    <div>
+                        <h5 class="fw-bold mb-1">
+                            Últimas ventas
+                        </h5>
+
+                        <span class="text-muted">
+                            Operaciones recientes.
+                        </span>
                     </div>
 
-                    <span class="module-tag">
-                        ORGANIZACIÓN DEL CATÁLOGO
-                    </span>
-
-                    <h3>Categorías</h3>
-
-                    <p>
-                        Organiza las categorías utilizadas
-                        para clasificar los productos importados.
-                    </p>
-
-                    <a asp-controller="Categorias"
-                           asp-action="Index"
-                           class="btn btn-primary">
-                        Administrar categorías
-                    </a>
-
-                </article>
-            }
-
-            <article class="module-card">
-
-                <div class="module-icon
-                    module-icon-blue">
-
-                    <svg viewBox="0 0 24 24"
-                         width="25"
-                         height="25"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2"
-                         stroke-linecap="round"
-                         stroke-linejoin="round"
-                         aria-hidden="true">
-
-                        <path d="m21 8-9 5-9-5" />
-
-                        <path d="M3 8 12 3l9 5v8l-9 5-9-5Z" />
-
-                        <path d="M12 13v8" />
-
-                    </svg>
+                    <i class="bi bi-clock-history fs-4 text-muted"></i>
 
                 </div>
 
-                <span class="module-tag">
-                    CONTROL DE INVENTARIO
-                </span>
+                @if (Model.UltimasVentas.Any())
+                {
+                    <div class="table-responsive">
 
-                <h3>Productos</h3>
+                        <table class="table table-hover align-middle mb-0">
 
-                <p>
-                    Consulta productos, precios, categorías
-                    y cantidades disponibles en inventario.
-                </p>
+                            <thead>
+                                <tr>
+                                    <th>Venta</th>
+                                    <th>Cliente</th>
+                                    <th>Fecha</th>
+                                    <th class="text-end">
+                                        Total
+                                    </th>
+                                </tr>
+                            </thead>
 
-                <a asp-controller="Productos"
-                       asp-action="Index"
-                       class="btn btn-primary">
-                    Ver productos
-                </a>
+                            <tbody>
 
-            </article>
+                                @foreach (var venta in Model.UltimasVentas)
+                                {
+                                    <tr>
 
-            <article class="module-card">
+                                        <td>
+                                            <a asp-controller="Ventas"
+                                                   asp-action="Detalle"
+                                                   asp-route-id="@venta.IdVenta"
+                                                   class="fw-semibold text-decoration-none">
 
-                <div class="module-icon
-                    module-icon-cyan">
+                                                #@venta.IdVenta
 
-                    <svg viewBox="0 0 24 24"
-                         width="25"
-                         height="25"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2"
-                         stroke-linecap="round"
-                         stroke-linejoin="round"
-                         aria-hidden="true">
+                                            </a>
+                                        </td>
 
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6
-                        a4 4 0 0 0-4 4v2" />
+                                        <td>
+                                            @(venta.Cliente?.Nombres ?? "Sin cliente")
+                                        </td>
 
-                        <circle cx="9"
-                                cy="7"
-                                r="4" />
+                                        <td>
+                                            <div>
+                                                @venta.FechaVenta.ToString("dd/MM/yyyy")
+                                            </div>
 
-                        <path d="M22 21v-2
-                        a4 4 0 0 0-3-3.87" />
+                                            <small class="text-muted">
+                                                @venta.FechaVenta.ToString("HH:mm")
+                                            </small>
+                                        </td>
 
-                        <path d="M16 3.13
-                        a4 4 0 0 1 0 7.75" />
+                                        <td class="text-end fw-bold">
+                                            S/ @venta.Total.ToString("N2")
+                                        </td>
 
-                    </svg>
+                                    </tr>
+                                }
 
-                </div>
+                            </tbody>
 
-                <span class="module-tag">
-                    GESTIÓN COMERCIAL
-                </span>
+                        </table>
 
-                <h3>Clientes</h3>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        No existen ventas registradas.
+                    </div>
+                }
 
-                <p>
-                    Registra y consulta la información de
-                    los clientes atendidos por la tienda.
-                </p>
-
-                <a asp-controller="Clientes"
-                       asp-action="Index"
-                       class="btn btn-primary">
-                    Ver clientes
-                </a>
-
-            </article>
+            </div>
 
         </div>
 
-    </section>
+
+        <div class="col-lg-5">
+
+            <div class="content-card p-4">
+
+                <div class="d-flex justify-content-between
+                    align-items-center
+                    mb-3">
+
+                    <div>
+                        <h5 class="fw-bold mb-1">
+                            Alertas de inventario
+                        </h5>
+
+                        <span class="text-muted">
+                            Productos que requieren revisión.
+                        </span>
+                    </div>
+
+                    <i class="bi bi-exclamation-circle fs-4 text-warning"></i>
+
+                </div>
+
+                @if (Model.ProductosConStockBajo.Any())
+                {
+                    <div class="d-flex flex-column gap-3">
+
+                        @foreach (var producto in Model.ProductosConStockBajo)
+                        {
+                            <div class="d-flex
+                                justify-content-between
+                                align-items-center
+                                border-bottom
+                                pb-3">
+
+                                <div>
+
+                                    <div class="fw-bold">
+                                        @producto.Nombre
+                                    </div>
+
+                                    <small class="text-muted">
+                                        @(producto.Categoria?.Nombre ?? "Sin categoría")
+                                    </small>
+
+                                </div>
+
+
+                                @if (producto.Stock == 0)
+                                {
+                                    <span class="badge bg-danger">
+                                        Sin stock
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="stock-badge stock-bajo">
+                                        @producto.Stock unidades
+                                    </span>
+                                }
+
+                            </div>
+                        }
+
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+
+                        <i class="bi bi-check-circle-fill
+                            text-success
+                            fs-3">
+                        </i>
+
+                        <div class="mt-2">
+                            No existen alertas de stock.
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
 }
-else
-{
-    <section class="access-pending-card">
 
-        <div class="access-pending-icon">
-            !
+
+@if (esVendedor)
+{
+    <div class="module-section">
+
+        <div class="section-heading">
+
+            <div>
+                <span class="section-kicker">
+                    ACTIVIDAD COMERCIAL
+                </span>
+
+                <h2>
+                    Resumen personal
+                </h2>
+            </div>
+
+            <p>
+                Indicadores de tu jornada.
+            </p>
+
         </div>
 
-        <span class="section-kicker">
-            ACCESO NO CONFIGURADO
-        </span>
 
-        <h1>Tu cuenta todavía no tiene un rol</h1>
+        <div class="module-grid">
 
-        <p>
-            Solicita al administrador que asigne los
-            permisos correspondientes a tu cuenta.
-        </p>
+            <div class="module-card">
 
-        <p class="access-pending-email">
+                <div class="module-icon module-icon-blue">
+                    <i class="bi bi-cart-check"></i>
+                </div>
 
-            Cuenta:
+                <span class="module-tag">
+                    MIS VENTAS
+                </span>
 
-            <strong>
-                @User.Identity?.Name
-            </strong>
+                <h3>
+                    Ventas de hoy
+                </h3>
 
-        </p>
+                <p>
+                    Cantidad de ventas registradas
+                    por tu usuario durante el día.
+                </p>
 
-    </section>
+                <div class="fs-3 fw-bold">
+                    @Model.MisVentasHoy
+                </div>
+
+            </div>
+
+
+            <div class="module-card">
+
+                <div class="module-icon module-icon-purple">
+                    <i class="bi bi-currency-dollar"></i>
+                </div>
+
+                <span class="module-tag">
+                    TOTAL VENDIDO
+                </span>
+
+                <h3>
+                    Importe de hoy
+                </h3>
+
+                <p>
+                    Suma de las operaciones
+                    registradas por tu usuario.
+                </p>
+
+                <div class="fs-3 fw-bold">
+                    S/ @Model.MiTotalVendidoHoy.ToString("N2")
+                </div>
+
+            </div>
+
+
+            <div class="module-card">
+
+                <div class="module-icon module-icon-cyan">
+                    <i class="bi bi-person-plus"></i>
+                </div>
+
+                <span class="module-tag">
+                    CLIENTES
+                </span>
+
+                <h3>
+                    Clientes activos
+                </h3>
+
+                <p>
+                    Clientes disponibles actualmente
+                    para registrar nuevas ventas.
+                </p>
+
+                <div class="fs-3 fw-bold">
+                    @Model.ClientesActivos
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="content-card p-4 mt-4">
+
+        <div class="d-flex justify-content-between
+            align-items-center
+            mb-3">
+
+            <div>
+                <h5 class="fw-bold mb-1">
+                    Mis últimas ventas
+                </h5>
+
+                <span class="text-muted">
+                    Actividad comercial reciente.
+                </span>
+            </div>
+
+            <i class="bi bi-receipt-cutoff fs-4 text-muted"></i>
+
+        </div>
+
+        @if (Model.MisUltimasVentas.Any())
+        {
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Venta</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th class="text-end">
+                                Total
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var venta in Model.MisUltimasVentas)
+                        {
+                            <tr>
+
+                                <td>
+                                    <a asp-controller="Ventas"
+                                           asp-action="Detalle"
+                                           asp-route-id="@venta.IdVenta"
+                                           class="fw-semibold text-decoration-none">
+
+                                        #@venta.IdVenta
+
+                                    </a>
+                                </td>
+
+                                <td>
+                                    @(venta.Cliente?.Nombres ?? "Sin cliente")
+                                </td>
+
+                                <td>
+                                    <div>
+                                        @venta.FechaVenta.ToString("dd/MM/yyyy")
+                                    </div>
+
+                                    <small class="text-muted">
+                                        @venta.FechaVenta.ToString("HH:mm")
+                                    </small>
+                                </td>
+
+                                <td class="text-end fw-bold">
+                                    S/ @venta.Total.ToString("N2")
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-4 text-muted">
+                Todavía no has registrado ventas.
+            </div>
+        }
+
+    </div>
+}
+
+
+@if (esAlmacen)
+{
+    <div class="module-section">
+
+        <div class="section-heading">
+
+            <div>
+                <span class="section-kicker">
+                    INVENTARIO
+                </span>
+
+                <h2>
+                    Estado actual
+                </h2>
+            </div>
+
+            <p>
+                Indicadores principales del almacén.
+            </p>
+
+        </div>
+
+
+        <div class="module-grid">
+
+            <div class="module-card">
+
+                <div class="module-icon module-icon-blue">
+                    <i class="bi bi-boxes"></i>
+                </div>
+
+                <span class="module-tag">
+                    PRODUCTOS
+                </span>
+
+                <h3>
+                    Productos activos
+                </h3>
+
+                <p>
+                    Cantidad de productos disponibles
+                    actualmente en el catálogo.
+                </p>
+
+                <div class="fs-3 fw-bold">
+                    @Model.ProductosActivos
+                </div>
+
+            </div>
+
+
+            <div class="module-card">
+
+                <div class="module-icon"
+                     style="background: linear-gradient(135deg, #f59e0b, #f97316);">
+
+                    <i class="bi bi-exclamation-triangle"></i>
+
+                </div>
+
+                <span class="module-tag">
+                    ALERTA
+                </span>
+
+                <h3>
+                    Stock bajo
+                </h3>
+
+                <p>
+                    Productos con cinco
+                    unidades o menos.
+                </p>
+
+                <div class="fs-3 fw-bold">
+                    @Model.ProductosStockBajo
+                </div>
+
+            </div>
+
+
+            <div class="module-card">
+
+                <div class="module-icon"
+                     style="background: linear-gradient(135deg, #dc3545, #ef4444);">
+
+                    <i class="bi bi-box-seam"></i>
+
+                </div>
+
+                <span class="module-tag">
+                    CRÍTICO
+                </span>
+
+                <h3>
+                    Sin stock
+                </h3>
+
+                <p>
+                    Productos que actualmente
+                    tienen inventario agotado.
+                </p>
+
+                <div class="fs-3 fw-bold">
+                    @Model.ProductosSinStock
+                </div>
+
+            </div>
+
+
+            <div class="module-card">
+
+                <div class="module-icon module-icon-cyan">
+                    <i class="bi bi-tags"></i>
+                </div>
+
+                <span class="module-tag">
+                    CATEGORÍAS
+                </span>
+
+                <h3>
+                    Categorías activas
+                </h3>
+
+                <p>
+                    Categorías disponibles
+                    para organizar el inventario.
+                </p>
+
+                <div class="fs-3 fw-bold">
+                    @Model.CategoriasActivas
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="content-card p-4 mt-4">
+
+        <div class="d-flex justify-content-between
+            align-items-center
+            mb-3">
+
+            <div>
+                <h5 class="fw-bold mb-1">
+                    Productos que requieren atención
+                </h5>
+
+                <span class="text-muted">
+                    Alertas de stock del inventario.
+                </span>
+            </div>
+
+            <i class="bi bi-box-seam fs-4 text-muted"></i>
+
+        </div>
+
+        @if (Model.ProductosConStockBajo.Any())
+        {
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th class="text-center">
+                                Stock
+                            </th>
+                            <th class="text-center">
+                                Estado
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var producto in Model.ProductosConStockBajo)
+                        {
+                            <tr>
+
+                                <td>
+
+                                    <a asp-controller="Productos"
+                                           asp-action="Details"
+                                           asp-route-id="@producto.IdProducto"
+                                           class="fw-semibold text-decoration-none">
+
+                                        @producto.Nombre
+
+                                    </a>
+
+                                </td>
+
+
+                                <td>
+                                    @(producto.Categoria?.Nombre ?? "Sin categoría")
+                                </td>
+
+
+                                <td class="text-center fw-bold">
+                                    @producto.Stock
+                                </td>
+
+
+                                <td class="text-center">
+
+                                    @if (producto.Stock == 0)
+                                    {
+                                        <span class="badge bg-danger">
+                                            Agotado
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Stock bajo
+                                        </span>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-4">
+
+                <i class="bi bi-check-circle-fill
+                    text-success
+                    fs-2">
+                </i>
+
+                <h6 class="fw-bold mt-2">
+                    Inventario en buen estado
+                </h6>
+
+                <span class="text-muted">
+                    No existen productos con stock crítico.
+                </span>
+
+            </div>
+        }
+
+    </div>
 }

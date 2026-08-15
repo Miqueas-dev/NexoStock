@@ -1,104 +1,328 @@
 ﻿@model IEnumerable<NexoStock.Models.Cliente>
 
-@if (TempData["Mensaje"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @TempData["Mensaje"]
-
-        <button type="button"
-                class="btn-close"
-                data-bs-dismiss="alert"
-                aria-label="Cerrar">
-        </button>
-    </div>
-}
-
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Clientes";
+
+    bool esAdministrador =
+        User.IsInRole("Administrador");
+
+    bool esVendedor =
+        User.IsInRole("Vendedor");
 }
 
-<h1>Index</h1>
+<div class="productos-header">
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">
-        Nuevo cliente
-    </a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.TipoDocumento)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.NumeroDocumento)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Nombres)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Correo)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Telefono)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Direccion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Activo)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.TipoDocumento)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.NumeroDocumento)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Nombres)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Correo)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Telefono)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Direccion)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Activo)
-            </td>
-            <td>
-    <a asp-action="Edit"
-       asp-route-id="@item.IdCliente">
-        Editar
-    </a>
+    <div>
 
-    <span> | </span>
+        <h1 class="productos-title">
+            Clientes
+        </h1>
 
-    <a asp-action="Details"
-       asp-route-id="@item.IdCliente">
-        Detalles
-    </a>
+        <p class="productos-subtitle">
+            Consulta y administra los clientes registrados en NexoStock.
+        </p>
 
-    @if (User.IsInRole("Administrador"))
+    </div>
+
+    <div class="productos-header-icon">
+        <i class="bi bi-people-fill"></i>
+    </div>
+
+</div>
+
+
+<div class="productos-table-card">
+
+    <div class="productos-table-header">
+
+        <h5>
+
+            <i class="bi bi-person-lines-fill me-2"></i>
+
+            Listado de clientes
+
+        </h5>
+
+        @if (esAdministrador || esVendedor)
+        {
+            <a asp-action="Create"
+                   class="btn btn-success">
+
+                <i class="bi bi-person-plus-fill me-1"></i>
+
+                Nuevo cliente
+
+            </a>
+        }
+
+    </div>
+
+
+    @if (Model != null && Model.Any())
     {
-        <span> | </span>
+        <div class="table-responsive">
 
-        <a asp-action="Delete"
-           asp-route-id="@item.IdCliente">
-            Eliminar
-        </a>
+            <table class="table productos-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Documento
+                        </th>
+
+                        <th>
+                            Cliente
+                        </th>
+
+                        <th>
+                            Correo
+                        </th>
+
+                        <th>
+                            Teléfono
+                        </th>
+
+                        <th>
+                            Dirección
+                        </th>
+
+                        <th>
+                            Estado
+                        </th>
+
+                        <th>
+                            Acciones
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <!-- DOCUMENTO -->
+                            <td>
+
+                                <div class="fw-semibold">
+
+                                    @item.TipoDocumento
+
+                                </div>
+
+                                <small class="text-muted">
+
+                                    @item.NumeroDocumento
+
+                                </small>
+
+                            </td>
+
+
+                            <!-- NOMBRE -->
+                            <td>
+
+                                <span class="producto-nombre">
+
+                                    @item.Nombres
+
+                                </span>
+
+                                <div>
+
+                                    <small class="text-muted">
+
+                                        ID #@item.IdCliente
+
+                                    </small>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- CORREO -->
+                            <td>
+
+                                @if (string.IsNullOrWhiteSpace(item.Correo))
+                                {
+                                    <span class="text-muted">
+
+                                        Sin correo
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>
+
+                                        <i class="bi bi-envelope me-1 text-muted"></i>
+
+                                        @item.Correo
+
+                                    </span>
+                                }
+
+                            </td>
+
+
+                            <!-- TELÉFONO -->
+                            <td>
+
+                                @if (string.IsNullOrWhiteSpace(item.Telefono))
+                                {
+                                    <span class="text-muted">
+
+                                        Sin teléfono
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>
+
+                                        <i class="bi bi-telephone me-1 text-muted"></i>
+
+                                        @item.Telefono
+
+                                    </span>
+                                }
+
+                            </td>
+
+
+                            <!-- DIRECCIÓN -->
+                            <td>
+
+                                @if (string.IsNullOrWhiteSpace(item.Direccion))
+                                {
+                                    <span class="text-muted">
+
+                                        Sin dirección
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="producto-descripcion">
+
+                                        @item.Direccion
+
+                                    </span>
+                                }
+
+                            </td>
+
+
+                            <!-- ESTADO -->
+                            <td>
+
+                                @if (item.Activo)
+                                {
+                                    <span class="estado-activo">
+
+                                        <i class="bi bi-check-circle-fill"></i>
+
+                                        Activo
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="estado-inactivo">
+
+                                        <i class="bi bi-dash-circle-fill"></i>
+
+                                        Inactivo
+
+                                    </span>
+                                }
+
+                            </td>
+
+
+                            <!-- ACCIONES -->
+                            <td>
+
+                                <div class="acciones-producto">
+
+                                    <a asp-action="Details"
+                                           asp-route-id="@item.IdCliente"
+                                           class="accion-btn accion-detalle"
+                                           title="Ver detalles">
+
+                                        <i class="bi bi-eye-fill"></i>
+
+                                    </a>
+
+
+                                    @if (esAdministrador || esVendedor)
+                                    {
+                                        <a asp-action="Edit"
+                                               asp-route-id="@item.IdCliente"
+                                               class="accion-btn accion-editar"
+                                               title="Editar cliente">
+
+                                            <i class="bi bi-pencil-fill"></i>
+
+                                        </a>
+                                    }
+
+
+                                    @if (esAdministrador)
+                                    {
+                                        <a asp-action="Delete"
+                                               asp-route-id="@item.IdCliente"
+                                               class="accion-btn accion-eliminar"
+                                               title="Eliminar cliente">
+
+                                            <i class="bi bi-trash3-fill"></i>
+
+                                        </a>
+                                    }
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
     }
-</td>
-        </tr>
-}
-    </tbody>
-</table>
+    else
+    {
+        <div class="productos-empty">
+
+            <div class="productos-empty-icon">
+
+                <i class="bi bi-people"></i>
+
+            </div>
+
+            <h5>
+
+                No existen clientes registrados
+
+            </h5>
+
+            <p>
+
+                Registra un cliente para comenzar a trabajar con ventas.
+
+            </p>
+
+        </div>
+    }
+
+</div>

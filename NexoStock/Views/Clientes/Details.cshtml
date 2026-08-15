@@ -1,60 +1,258 @@
 ﻿@model NexoStock.Models.Cliente
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detalle del Cliente";
 }
 
-<h1>Details</h1>
+<div class="productos-header">
 
-<div>
-    <h4>Cliente</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TipoDocumento)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TipoDocumento)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NumeroDocumento)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NumeroDocumento)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Nombres)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Nombres)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Correo)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Correo)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Telefono)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Telefono)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Direccion)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Direccion)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Activo)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Activo)
-        </dd>
-    </dl>
+    <div>
+        <h1 class="productos-title">
+            Detalle del Cliente
+        </h1>
+
+        <p class="productos-subtitle">
+            Consulta la información registrada del cliente.
+        </p>
+    </div>
+
+    <div class="productos-header-icon">
+        <i class="bi bi-person-vcard-fill"></i>
+    </div>
+
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.IdCliente">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+
+
+<div class="content-card p-4">
+
+    <div class="row g-4">
+
+        <!-- CÓDIGO -->
+        <div class="col-md-4">
+
+            <label class="form-label fw-semibold text-muted">
+                Código
+            </label>
+
+            <div class="fs-5 fw-bold">
+                #@Model.IdCliente
+            </div>
+
+        </div>
+
+
+        <!-- TIPO DOCUMENTO -->
+        <div class="col-md-4">
+
+            <label class="form-label fw-semibold text-muted">
+                Tipo de documento
+            </label>
+
+            <div>
+                <span class="badge bg-light text-dark border px-3 py-2">
+                    <i class="bi bi-card-text me-1"></i>
+                    @Model.TipoDocumento
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- NÚMERO DOCUMENTO -->
+        <div class="col-md-4">
+
+            <label class="form-label fw-semibold text-muted">
+                Número de documento
+            </label>
+
+            <div class="fs-5 fw-bold">
+                @Model.NumeroDocumento
+            </div>
+
+        </div>
+
+
+        <!-- NOMBRE -->
+        <div class="col-md-8">
+
+            <label class="form-label fw-semibold text-muted">
+                Cliente
+            </label>
+
+            <div class="fs-5 fw-bold">
+                @Model.Nombres
+            </div>
+
+        </div>
+
+
+        <!-- ESTADO -->
+        <div class="col-md-4">
+
+            <label class="form-label fw-semibold text-muted">
+                Estado
+            </label>
+
+            <div>
+
+                @if (Model.Activo)
+                {
+                    <span class="estado-activo">
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                        Activo
+
+                    </span>
+                }
+                else
+                {
+                    <span class="estado-inactivo">
+
+                        <i class="bi bi-dash-circle-fill"></i>
+
+                        Inactivo
+
+                    </span>
+                }
+
+            </div>
+
+        </div>
+
+
+        <!-- CORREO -->
+        <div class="col-md-6">
+
+            <label class="form-label fw-semibold text-muted">
+                Correo electrónico
+            </label>
+
+            <div>
+
+                @if (string.IsNullOrWhiteSpace(Model.Correo))
+                {
+                    <span class="text-muted">
+                        Sin correo registrado
+                    </span>
+                }
+                else
+                {
+                    <i class="bi bi-envelope-fill me-2 text-muted"></i>
+
+                    @Model.Correo
+                }
+
+            </div>
+
+        </div>
+
+
+        <!-- TELÉFONO -->
+        <div class="col-md-6">
+
+            <label class="form-label fw-semibold text-muted">
+                Teléfono
+            </label>
+
+            <div>
+
+                @if (string.IsNullOrWhiteSpace(Model.Telefono))
+                {
+                    <span class="text-muted">
+                        Sin teléfono registrado
+                    </span>
+                }
+                else
+                {
+                    <i class="bi bi-telephone-fill me-2 text-muted"></i>
+
+                    @Model.Telefono
+                }
+
+            </div>
+
+        </div>
+
+
+        <!-- DIRECCIÓN -->
+        <div class="col-12">
+
+            <label class="form-label fw-semibold text-muted">
+                Dirección
+            </label>
+
+            <div class="border rounded-3 p-3 bg-light">
+
+                @if (string.IsNullOrWhiteSpace(Model.Direccion))
+                {
+                    <span class="text-muted">
+                        Sin dirección registrada.
+                    </span>
+                }
+                else
+                {
+                    <i class="bi bi-geo-alt-fill me-2 text-muted"></i>
+
+                    @Model.Direccion
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <hr class="my-4" />
+
+
+    <div class="d-flex justify-content-between gap-2 flex-wrap">
+
+        <!-- VOLVER -->
+        <a asp-action="Index"
+               class="btn btn-outline-secondary px-4">
+
+            <i class="bi bi-arrow-left me-1"></i>
+
+            Volver
+
+        </a>
+
+
+        <!-- ACCIONES -->
+        @if (User.IsInRole("Administrador") ||
+                     User.IsInRole("Vendedor"))
+        {
+            <div class="d-flex gap-2 flex-wrap">
+
+                <a asp-action="Edit"
+                       asp-route-id="@Model.IdCliente"
+                       class="btn btn-primary px-4">
+
+                    <i class="bi bi-pencil-fill me-1"></i>
+
+                    Editar
+
+                </a>
+
+
+                @if (User.IsInRole("Administrador"))
+                {
+                    <a asp-action="Delete"
+                           asp-route-id="@Model.IdCliente"
+                           class="btn btn-outline-danger px-4">
+
+                        <i class="bi bi-trash3-fill me-1"></i>
+
+                        Eliminar
+
+                    </a>
+                }
+
+            </div>
+        }
+
+    </div>
+
 </div>
